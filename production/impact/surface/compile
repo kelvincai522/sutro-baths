@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eo pipefail
+cd "$(dirname "$0")"
+../../venv/bin/python change.py
+nice -n 13 nvcc -std=c++17 -O3 -arch=sm_120 --use_fast_math -lineinfo -Xcompiler=-fPIC -shared -o guarded.so guarded.cu

@@ -1,0 +1,6 @@
+#!/bin/bash
+set -e
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+file="whitecap/$1-verify.txt"
+nice -n 15 flock crest-only.lock ./bin/blender -t 3 -b --factory-startup --python-exit-code 1 -P whitecap/verify.py -- "$1" >"$file" 2>&1 || { tail -13 "$file";exit 3; }
+tail -6 "$file"

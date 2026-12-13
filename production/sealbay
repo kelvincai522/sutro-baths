@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eo pipefail
+nice -n 10 ./bl bay
+cp logs/bay.log logs/bay-dev.txt
+sha256sum scene/BAY.blend > logs/bay.sha256
+nice -n 10 ./bl bay check
+cp logs/bay.log logs/bay-proof.txt
+python3 routebay.py > logs/sched-bay

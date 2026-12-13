@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+key="SHINGLE"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+(
+flock 9
+sha256sum -c logs/SURGE.sha256
+sha256sum -c logs/SURGE-scene.sha256 > logs/shingle-prerequisites.txt
+sha256sum -c logs/shingle-hold.sha256
+if [ ! -f "scene/$key.blend" ];then
+ nice -n 15 ./bl shelfplate file "$key.blend"
+ cp logs/shelfplate.log "logs/$key-draft.txt"
+fi
+nice -n 16 ./bl shelfplate check file "$key.blend" mixdown
+cp logs/shelfplate.log "logs/$key-proof.txt"
+sha256sum "scene/$key.blend" > "logs/$key.sha256"
+sha256sum shelfplate.py windows/shingle.py riprap/replace.npz windows/{mouthglass,pipework,crosswash,stonewall,sidecut,stackyard,railhand}.py windows/revet/{placement.npz,lace/maps/*} windows/causeway/layout.json  windows/{airtrack,plumb}.py windows/{windglass,harbour,glintfields,carries,breccia,make_harbour,onto}.py windows/ground/reef/wind/*.exr windows/{shopfront,timberend,pierfoot,sluice,boil,frothcloud,airlight,chimney,flights,westwind,westglow,flipbook,clearstrand,capillary,runoff}.py windows/ground/reef/book/full.json windows/{draught/plates/*,draught/runnel.py,surge/Runback.exr,surge/record.json} sound/surf/prints/*.wav >"logs/$key-scene.sha256"
+nice -n 15 venv/bin/python - <<'PY'
+import numpy as np,soundfile as sf
+from pathlib import Path
+p=Path('sound/surf/prints')
+def y(k):
+ a,rate=sf.read(p/(k+'.wav'),dtype='int32')
+ assert a.shape[1]==2 and rate==48000
+ return a.astype('d')*2**-31
+expected=y('The western shore');have=y('blender-test')
+assert len(expected)==576000 and abs(len(have)-len(expected))<256
+diff=have[:len(expected)]-expected
+print('Samples',len(expected),'error',np.abs(diff).max(),'mse',np.mean(diff**2))
+assert np.max(abs(diff))<.000002
+PY
+) 9>hazel-ginkgo-serial.lock

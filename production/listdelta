@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+sha256sum wetcollar.py stepaway.py boardwatch.py spraylock.py frontwatch.py cling.py oars/native.py uncoil.py billow/{__init__,surge}.py hydraulics/cache/flap/packed/{domain.npz,layout.json,*.exr} shorecrowd.py seambend.py mooring.py forelock.py whitecap/native.py footfall/rebound.py wake79/rebound.py dropskin.py impact/native.py atelier/look.py >logs/delta-inputs.sha256
+sha256sum -c logs/delta-inputs.sha256|tail -3

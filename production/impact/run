@@ -1,0 +1,28 @@
+#!/bin/bash
+# Resimulate using only the final frozen collision meshes.
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3
+src="${1:-silk}"
+prefix="${2:-fine}"
+log="impact/${src}"
+guard="$log-input.sha256"
+if ! [ -f "$guard" ];then
+ sha256sum cypress/{caps,solid,source}.npz impact/{moving.so,clothes.cu,kernel.py,reshoot.py} hydro.py foam/flip.cu > "$guard".part
+ mv "$guard".part "$guard"
+fi
+sha256sum -c "$guard"
+if ! [ -s "data/${src}_dive/0472.v" ];then
+ test ! -e "data/${src}_dive/0470.v"
+ for f in 418 427 434 446 455 459 468; do nice -n 16 venv/bin/python impact/reshoot.py probe "$f" new;done | tee "$log-contact.txt"
+ nvidia-smi --query-gpu=memory.used,memory.free --format=csv
+ nice -n 16 venv/bin/python impact/reshoot.py "$prefix" "$src" |tee "$log-fluid.txt"
+fi
+test -s "data/${src}_dive/0472.v"
+sha256sum -c "$guard"
+if ! [ -s "geometry/spray/${src}_dive/spray.npy" ];then nice -n 17 venv/bin/python crest.py "$src" dive |tee "$log-skin.txt";fi
+nice -n 18 venv/bin/python impact/bake.py "$src" "$src" |tee "$log-fall.txt"
+nice -n 17 venv/bin/python impact/compareair.py "$src" |tee "$log-grain.txt"
+nice -n 15 flock hands-only.lock ./bl impacttrial "$src"
+cp logs/impacttrial.log "$log-blender.txt"
+sha256sum -c "$guard"
+sha256sum impact/{native,jet,returns,effervescence,bake,threads}.py impact/banks/"$src"/* impacttrial.py > "$log-parts.sha256"

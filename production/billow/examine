@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+nice -n 15 ./bin/blender -t 3 -b --factory-startup billow/rig.blend --python-exit-code 1 -P billow/$1.py >billow/$1.txt 2>&1 || { tail -18 billow/$1.txt;exit 1; }
+cat billow/$1.txt

@@ -1,0 +1,5 @@
+#!/bin/bash
+set -e
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+nice -n 16 flock oars.lock venv/bin/python smallstudy 9.65 ./bin/blender -t 3 -b --factory-startup --python-exit-code 1 -P aeration/optics.py -- "$@" > "aeration/light-$1.log" 2>&1 || { tail -10 "aeration/light-$1.log";exit 3; }
+tail -5 "aeration/light-$1.log"

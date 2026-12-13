@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eo pipefail
+nice -n 11 ./bl lantern
+cp logs/lantern.log logs/lantern-dev.txt
+sha256sum scene/LANTERN.blend >logs/lantern.sha256
+nice -n 11 ./bl lantern check
+cp logs/lantern.log logs/lantern-proof.txt

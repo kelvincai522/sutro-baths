@@ -1,0 +1,14 @@
+#!/bin/bash
+# Finish the individual photographs and the plates in the archive album.
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+mkdir -p frames/stills-at-brine
+cp --no-clobber -p ../outputs/Stills/[01]*.jpg frames/stills-at-brine/
+nice -n 16 venv/bin/python post/prints.py WavePrint 50 166 414 456 487 556 592 727 824 965 1134 1440
+nice -n 16 venv/bin/python guide/portfolio.py
+nice -n 16 venv/bin/python guide/buildguide.py interim >logs/final-photographs.txt
+nice -n 16 venv/bin/python album/paper.py >>logs/final-photographs.txt
+nice -n 16 venv/bin/python album/proof.py >>logs/final-photographs.txt
+d=Sutro-Baths-photographs.pdf
+cp "album/$d" "../outputs/.$d" && cmp "album/$d" "../outputs/.$d" && mv "../outputs/.$d" "../outputs/$d"
+tail -5 logs/final-photographs.txt

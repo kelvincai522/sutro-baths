@@ -1,0 +1,77 @@
+#!/bin/bash
+export OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=12
+set -o pipefail
+key=$1
+shift
+# Route the approach, takeoff, water entry and recovery as one pass
+# through the revised camera. The old rolls remain on disk as references.
+if [ "$key" = UHD ] && [ "${1:-}" = file ] && [ "${2:-}" = scene/Sutro-Baths.blend ] && [ "${3:-}" = start ] && [ "${4:-}" = 865 ] && [ "${6:-}" = 1008 ]; then
+ shift 6
+ set -- file scene/Sutro-Baths.blend start 949 end 1008 "$@"
+fi
+if [ "$key" = Swash ] && [ "${3:-}" = start ] && [ "${4:-}" = 748 ] && [ "${6:-}" = 778 ]; then
+ echo 'Frames 748–778 reassigned to Arc in edit/exposures.json'
+ exit 0
+fi
+# The remainder of the frame-433 roll is being joined to the shot of
+# the flying rings. Expose the common underwater interval only once.
+if [ "$key" = Amber ] && [ "$*" = 'file scene/LANTERN.blend start 433 end 576 s 116 ad .032 lo 14' ]; then
+ set -- file scene/LANTERN.blend start 433 end 516 s 116 ad .032 lo 14
+fi
+# Mouth and finger gestures above the dressing rooms.
+if [ "$key" = UHD ] && [ "${1:-}" = file ] && [ "${2:-}" = scene/Sutro-Baths.blend ] && [ "${3:-}" = start ] && [ "${4:-0}" -ge 865 ]; then
+ sha256sum --check logs/lantern.sha256 || exit 1
+ shift 2
+ set -- file scene/LANTERN.blend "$@" s 116 ad .032 lo 14
+fi
+# Later conversations, drapery, fabric and surface detail.
+if [ "$key" = UHD ] && [ "${1:-}" = file ] && [ "${2:-}" = scene/Sutro-Baths.blend ] && [ "${3:-}" = start ] && [ "${4:-0}" -ge 865 ]; then
+ sha256sum --check logs/bay.sha256 || exit 1
+ shift 2
+ set -- file scene/BAY.blend "$@" s 116 ad .032 lo 14
+fi
+# Individual reactions to the dive and directional folds on damp jerseys.
+if [ "$key" = UHD ] && [ "${1:-}" = file ] && [ "${2:-}" = scene/Sutro-Baths.blend ] && [ "${3:-}" = start ] && [ "${4:-0}" -ge 721 ]; then
+ sha256sum --check logs/glint.sha256 || exit 1
+ shift 2
+ set -- file scene/GLINT.blend "$@" s 116 ad .032 lo 14
+fi
+# Three slide exits, dives, platform and clock exchanges, cloth, joint and casing details.
+if [ "$key" = UHD ] && [ "${1:-}" = file ] && [ "${2:-}" = scene/Sutro-Baths.blend ] && [ "${3:-}" = start ] && [ "${4:-0}" -ge 721 ]; then
+ sha256sum --check logs/sunrise.sha256 || exit 1
+ shift 2
+ set -- file scene/SUNRISE.blend "$@" s 116 ad .032 lo 14
+fi
+# Revised facial motion, tailored and moving textiles, gallery detail, shore birds and foam mask.
+if [ "$key" = UHD ] && [ "${1:-}" = file ] && [ "${2:-}" = scene/Sutro-Baths.blend ] && [ "${3:-}" = start ] && [ "${4:-0}" -ge 721 ]; then
+ sha256sum --check logs/pearl.sha256 || exit 1
+ shift 2
+ set -- file scene/PEARL.blend "$@" s 116 ad .032 lo 14
+fi
+# A new negative for the rings, northern pools, clock gallery and the coast.
+if [ "$key" = UHD ] && [ "${1:-}" = file ] && [ "${2:-}" = scene/Sutro-Baths.blend ] && [ "${3:-}" = start ] && [ "${4:-0}" -ge 577 ]; then
+ sha256sum --check logs/seafoam.sha256 || exit 1
+ shift 2
+ set -- file scene/SEAFOAM.blend "$@" s 116 ad .032 lo 14
+fi
+# The north gallery, slide spill and deck details begin at 452.
+# Switch when the scene would next load at 433, after the previous batch.
+if [ "$key" = UHD ] && [ "${1:-}" = file ] && [ "${2:-}" = scene/Sutro-Baths.blend ] && [ "${3:-}" = start ] && [ "${4:-0}" -ge 433 ]; then
+ sha256sum --check logs/brine.sha256 || exit 1
+ shift 2
+ set -- file scene/BRINE.blend "$@"
+fi
+# The detailed athlete models are animated beginning on 314. The focus follow
+# begins at 530. The original negative remains untouched.
+if [ "$key" = UHD ] && [ "${1:-}" = file ] && [ "${2:-}" = scene/Sutro-Baths.blend ] && [ "${3:-}" = start ] && [ "${4:-0}" -ge 289 ]; then
+ sha256sum --check logs/tide.sha256 || exit 1
+ shift 2
+ set -- file scene/TIDE.blend "$@"
+fi
+logfile="logs/run-${key}.log"
+printf "PROCESS %s  %s\n" "$(date -u)" "$*" >>"$logfile"
+./bin/blender -t 16 -b --factory-startup --python-exit-code 1 -P renderfilm.py -- name "$key" "$@" 2>&1 | grep --line-buffered -vE '^(Fra:|Saved: |Time: |\s*$)' >> "$logfile"
+rv=$?
+tail -14 "$logfile"
+exit "$rv"

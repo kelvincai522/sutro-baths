@@ -1,0 +1,7 @@
+# Versions used for the 64-bit Python 3.10 Linux build
+numpy==2.2.6
+OpenEXR==3.5.2
+opencolorio==2.6.0
+opencv-python-headless==5.1.0.95
+numba==0.68.1
+llvmlite==0.50.0

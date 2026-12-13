@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+(
+flock 9
+if ! [ -s scene/CURL.blend ];then
+ sha256sum -c logs/weir.sha256
+ sha256sum -c logs/weir-scene.sha256 > logs/basis-curl.txt
+ sha256sum -c impact/pearl-input.sha256 >> logs/basis-curl.txt
+ sha256sum -c impact/pearl-parts.sha256 >> logs/basis-curl.txt
+ venv/bin/python make_curl.py
+ if [[ "${1:-}" = "rehearse" ]];then
+  nice -n 14 ./bl curl trial
+  cp logs/curl.log logs/curl-trial.txt
+  exit 0
+ fi
+ nice -n 13 ./bl curl
+ cp logs/curl.log logs/curl-dev.txt
+fi
+sha256sum scene/CURL.blend >logs/curl.sha256
+nice -n 13 ./bl curl check mixdown
+venv/bin/python audiocheck.py impact/sound |tee logs/curl-hear.txt
+cp logs/curl.log logs/curl-proof.txt
+sha256sum curl.py make_curl.py catchturn.py winding.py firstresponse.py belay.py perch.py pummel/{weave.py,light.py,contact?.npz} impact/{native,tinges,microphones}.py impact/pearl-{input,parts}.sha256 impact/sound/*.wav > logs/curl-scene.sha256
+) 9>hazel-ginkgo-serial.lock

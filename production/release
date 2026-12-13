@@ -1,0 +1,37 @@
+#!/bin/bash
+# Each run prepares one version in the edit directory. Keep mastering and publishing separate.
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+case "$1" in
+ review)
+  folder=R
+  key=projection
+  name=Sutro-Baths-Screening
+  size=1280
+  quality=16.4
+  step=4
+  snaps='1,144,289,395,414,423,447,448,456,464,485,523,526,529,532,566,580,599,731,830,976,1147,1421,1440';;
+ 4K)
+  folder=G
+  key=minute
+  name=Sutro-Baths-4K
+  size=3840
+  quality=15.8
+  step=4
+  snaps='1,60,166,230,289,389,414,427,446,447,448,455,472,487,523,525,529,556,568,592,727,738,824,834,965,1071,1134,1205,1327,1420,1440';;
+ HD)
+  folder=G
+  key=compact
+  name=Sutro-Baths-1080p
+  size=1920
+  quality=17.9
+  step=5
+  snaps='1,456,525,824,965,1440';;
+ *) echo 'Choose review, 4K, or HD.';exit 2;;
+esac
+report="logs/release-$key.txt"
+echo "Work print $name $(date -u)" | tee "$report"
+nice -n 15 venv/bin/python -u post/transfer.py "$key" -s 1 -e 1440 -f "$folder" --crf "$quality" -w "$size" --test "$step" | tee -a "$report"
+nice -n 15 venv/bin/python -u post/package.py "$key" "$name" | tee -a "$report"
+nice -n 15 venv/bin/python -u post/screenqc.py "edit/$name.mp4" -s 1 -e 1440 -f "$folder" --snap "$snaps" |tee -a "$report"
+echo "Checked edit/$name.mp4 $(date -u)" |tee -a "$report"

@@ -1,0 +1,16 @@
+from pathlib import Path
+f=Path('whitecap/levels.py').read_text().replace("DAWN.blend","DELTA.blend")
+f=f[:f.index("regions={")]+'''regions={252:(10.51,16.24,20.6,31.)}
+lane=trail.Swimmer(trail.LANES[0])
+sel=lane.region(v)
+index=np.zeros(len(v),'i');cache=np.zeros((len(v),3),'f')
+me.attributes[trail.INDEX].data.foreach_get('value',index)
+me.attributes[trail.BANK].data.foreach_get('vector',cache.ravel())
+meta=cache[index[sel]].astype('i')
+assert np.array_equal(meta,cache[index[sel]])
+assert np.all(np.max(meta[:,1:],axis=1)<320)
+spans=(meta[:,2]-meta[:,1]+1)*(index[sel]>0)
+log('samples',len(sel),np.sum(spans),len(cache),np.max(cache[:,0]))
+np.savez('salute/old.npz',xy=v[sel,:2],sel=sel,index=index[sel],meta=meta,cache=cache)
+'''+f[f.index('blocks={}'):].replace('np.arange(224,394)','np.arange(119,223)').replace('whitecap/level','salute/original')
+Path('salute/pool.py').write_text(f)

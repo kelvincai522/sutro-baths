@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eo pipefail
+tag="$1";shift
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3
+here=windows/strand
+nice -n 16 flock hands-only.lock ./bin/blender -t 3 -b --factory-startup --python-exit-code 1 -P "$here/$tag.py" -- "$@" >"$here/$tag.log" 2>&1 || { tail -12 "$here/$tag.log";exit 2; }
+tail -8 "$here/$tag.log"

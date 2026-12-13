@@ -1,0 +1,24 @@
+#!/bin/bash
+# Build and validate a single independently playable extract of the one-minute master.
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+first="$1"
+last="$2"
+id="$3"
+title="$4"
+width="${5:-3840}"
+quality="${6:-15.8}"
+snaps="${7:-$first,$last}"
+base="edit/preview-$id.mp4"
+if [ "$last" -gt 1440 ] || [ "$first" -lt 1 ] || [ "$last" -le "$first" ];then exit 2;fi
+report="logs/report-$id.txt"
+echo "Print $title from $first to $last  $(date -u)" | tee "$report"
+nice -n 14 venv/bin/python -u post/transfer.py "$id" -s "$first" -e "$last" -f G --crf "$quality" -w "$width" | tee -a "$report"
+nice -n 14 venv/bin/python -u post/package.py "$id" "preview-$id" -s "$first" --preview | tee -a "$report"
+nice -n 15 venv/bin/python -u post/screenqc.py "$base" -s "$first" -e "$last" --snap "$snaps" | tee -a "$report"
+target="../outputs/Previews/$title.mp4"
+cp "$base" "$target.part"
+cmp "$base" "$target.part"
+mv "$target.part" "$target"
+echo "Verified $target $(date -u)" |tee -a "$report"
+nice -n 16 venv/bin/python -u post/transfer.py "$id" -s "$first" -e "$last" -f G --eval-only --test 6 | tee -a "$report"

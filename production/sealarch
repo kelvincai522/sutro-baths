@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1
+(
+flock 9
+if [ ! -e scene/ARCH.blend ];then
+ sha256sum -c logs/surf.sha256
+ nice -n 13 ./bl hangtime
+ cp logs/hangtime.log logs/arch-dev.txt
+fi
+sha256sum scene/ARCH.blend >logs/arch.sha256
+nice -n 12 ./bl hangtime check mixdown
+cp logs/hangtime.log logs/arch-proof.txt
+sha256sum hangtime.py make_arch.py swanfall.py highsun.py boweye.py dilation.py balcony/lock_mix.py balcony/tracks/locked/*.wav > logs/arch-scene.sha256
+) 9>hazel-ginkgo-serial.lock

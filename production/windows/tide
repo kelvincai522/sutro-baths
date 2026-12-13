@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+g++ -march=native -mprefer-vector-width=512 -std=c++17 -O3 -ffast-math -fno-math-errno -fopenmp -fopt-info-vec-optimized=ground/surf/vector.log swell.cpp -o ground/surf/swell
+cd ground/surf
+mkdir -p buf
+export OMP_NUM_THREADS=6 OMP_WAIT_POLICY=PASSIVE OMP_PROC_BIND=false
+nice -n 11 ./swell "$@"

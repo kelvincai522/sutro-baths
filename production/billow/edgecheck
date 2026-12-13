@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+ffmpeg -hide_banner -loglevel error -y -i billow/skim/716.png -i billow/flap/716.png -filter_complex "[0]crop=476:280:308:558[old];[1]crop=476:280:308:558[new];[old][new]hstack=2" -frames:v 1 -threads 2 ../outputs/Previews/Edge-of-the-slide.png

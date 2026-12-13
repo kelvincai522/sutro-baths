@@ -1,0 +1,4 @@
+#!/bin/bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+nice -n 16 ./bin/blender -t 3 -b --factory-startup --python-exit-code 1 -P inlet/audit.py -- "$@" > "inlet/audit-${1:-solid}.txt" 2>&1
+s=$?;tail -18 "inlet/audit-${1:-solid}.txt" |cut -c1-143;exit "$s"

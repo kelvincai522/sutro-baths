@@ -1,0 +1,319 @@
+"""Verify the updated moving camera and the foreground performances in the portable scene."""
+from pathlib import Path
+import bpy,os,sys,math,json,numpy as np
+from mathutils import Matrix
+from hashlib import sha256
+root=Path(__file__).resolve().parent
+sys.path.insert(0,str(root))
+args=sys.argv[sys.argv.index('--')+1:]
+check='check' in args
+src=(args[args.index('src')+1] if 'src' in args else ('SURF.blend' if check else 'BAY.blend'))
+origin=root/'scene'/src
+dest=root/'scene'/'SURF.blend'
+ref=np.load(root/'geometry'/'sub8.npy')
+bpy.ops.wm.open_mainfile(filepath=str(origin),load_ui=True,use_scripts=False)
+sc=bpy.context.scene
+from castdetails import ROLES
+from cabinet import WINDOWS,NEAR
+import unfurl,sunpeople as sun
+from fitted import reads
+early=True
+import morningstage,trail,windline,entry443b,spindrift
+import sunshine,firstboard,shallows
+import signallead,alongbrass,spraydetail,toboggan,downrush,reply
+import settle as pensive,patella,slowpull,slowlane,salute2 as salute
+if not check:
+ morningstage.apply(sc)
+ import splashwatch
+ assert splashwatch.apply(sc)==15
+ assert sunshine.apply(sc)==(27,8)
+ print('First board',firstboard.apply(sc).keys(),flush=True)
+ print('Sculls',shallows.apply(sc),flush=True)
+ print('A seat on the plank',pensive.apply(sc),flush=True)
+ assert patella.apply(sc)==[445,546]
+ print('His neighbour',slowpull.apply(sc),flush=True)
+ print('Paired pull',slowlane.apply(sc),flush=True)
+ print('Landing party',salute.apply(sc),flush=True)
+ assert len(signallead.apply(sc))==13
+ assert len(toboggan.apply(sc,(79,83,449)))==3
+ print('On the brass',alongbrass.apply(sc),flush=True)
+ assert len(spraydetail.apply(sc))==4
+ assert downrush.apply(sc)==[79,83,449]
+ assert len(reply.apply(sc))==5
+ note=next(q for q in bpy.data.texts if q.name.startswith('READ ME'))
+ note.write('''
+
+ON THE WAY IN
+
+The opening and closing views through the west glass are continuous
+views of the same sea, with low swell and the irregular shadows of
+the rocks. Two gulls pass the western windows early in the shot.
+
+For the first dive, look at Approach • water cast off at takeoff
+and the layers of spray that surround the swimmer. On the way back
+up, a swimmer briefly turns to draw breath through the broken film
+of water. The passing shoulders, hands and kicks travel with their
+own bow waves. More detailed surface data is stored on Seawater •
+capillary ripples and gravity waves.
+
+Under the flying rings, water rises independently around each foot,
+breaks outward, then closes over the head. The short waves on this
+patch have been matched to the measured descent of the swimmer.
+At 24 frames per second, step through frames 604 to 638.
+
+In the first few seconds, inspect Shallows • sculling and swimming
+to see water disturbed by individual strokes. By frame 684 a bather
+in green has caught the attention of her neighbour at the north end.
+The slide seats three of the riders into folds at the waist as their
+weight shifts. Watch the moving lip of water beside the rider and
+the changing light on the droplets at the runout.
+
+The swimmer in the foreground at the flying rings sweeps both hands
+back and draws his feet up to kick. The spray and bubbles use the
+revised track. Watch the man perched on the board to the right as
+he balances on one hand and turns toward the landing.
+
+At the clock, the shape of the vowel anticipates the movement of the
+jaw. The lifted fingers unfold and curl back over the rail at different
+times. The separate facial controls live in Face • conversation.
+
+These views are a reconstruction. The time, crowd, sea and social
+exchanges are an interpretation of the evidence. See the companion
+guide for the sources, visual decisions and limits of the work.
+''')
+ sc.frame_set(1);bpy.context.view_layer.update()
+pool=sc.objects[trail.WATER]
+assert trail.LAYER in pool.modifiers
+assert 'Paired pull' in pool
+for k in (445,546):
+ for typ in ('figure','stitches'):
+  assert 'Seated weight • '+typ+' '+str(k) in bpy.data.node_groups
+assert shallows.TITLE in pool.modifiers and shallows.BANK in pool.data.attributes
+assert len(sc.objects[alongbrass.WATER].data.vertices)==alongbrass.COUNT
+assert alongbrass.PASS in sc.objects[alongbrass.WATER].modifiers
+assert all(e.is_valid for e in sc.objects[alongbrass.WATER].modifiers[alongbrass.PASS].node_group.links)
+for k in (79,83,449):
+ assert 'Jersey • gathering '+str(k) in bpy.data.node_groups
+ assert 'Portrait modeling • '+str(k) in bpy.data.node_groups
+for k in reply.selection:
+ assert 'Face • conversation '+str(k) in bpy.data.node_groups
+for k in ('fold','unroll','oppose'):
+ assert 'Right hand • '+k in bpy.data.node_groups
+for name in ('north','warm','three','four'):
+ subset=[o for o in sc.objects if o.name.startswith('Drops and bubbles • '+name+'   ')]
+ assert len(subset)>8 and all('Water parcel' in o.data.attributes for o in subset)
+ assert all(o.modifiers[0].node_group.name=='Spindrift • at the lip' for o in subset)
+print('Verified the sculling, seated rides, displaced water and five speaking roles.',flush=True)
+assert entry443b.MOTION in pool.modifiers
+assert spindrift.WET in bpy.data.materials
+assert trail.INDEX in pool.data.attributes
+for nm in [entry443b.MOTION,trail.LAYER]:
+ assert all(l.is_valid for l in pool.modifiers[nm].node_group.links)
+assert all(('Portrait modeling • '+str(k)) in bpy.data.node_groups for k in sun.firstface)
+for k in (54,242,479,481,445,531,543):
+ assert 'Jersey • gathering '+str(k) in bpy.data.node_groups
+first_dive=sc.objects['Approach • water cast off at takeoff']
+assert len(first_dive.data.shape_keys.key_blocks)==49
+assert len(first_dive.data.vertices)==6500
+print('Confirmed early strokes, portraits, towels and impact',flush=True)
+assert unfurl.VIS in sc.objects[unfurl.TOWELS].modifiers
+assert unfurl.DAMP in sc.objects[unfurl.TOWELS].data.attributes
+assert unfurl.BUNCH in sc.objects[unfurl.TOWELS].data.shape_keys.key_blocks
+for v in (610,611,620,621,345,346,540,541,542,543):
+ assert 'Jersey • gathering '+str(v) in bpy.data.node_groups
+for k in (556,557,558,559,560,444,581,582,583,584):
+ g=bpy.data.node_groups['Jersey • gathering '+str(k)]
+ c=g.animation_data.action.fcurves[0]
+ assert c.evaluate(721)==(0. if k==444 else 1.) and c.evaluate(767)==1.
+ print('Swan dive',k,'tension',flush=True)
+import releasewater,sills
+assert releasewater.PASS in sc.objects[releasewater.BED].modifiers
+assert sum(a.name.startswith(releasewater.BANK) for a in sc.objects[releasewater.BED].data.attributes)==79
+assert len(sc.objects[sills.booth].data.polygons)==33090
+for n in sills.GALLERY[:2]:
+ assert 'Rounded by hand' in sc.objects[n].modifiers
+for k in (444,83):
+ assert 'Portrait modeling • '+str(k) in bpy.data.node_groups
+falling=sc.objects['Swan • water cast off at takeoff']
+assert len(falling.data.shape_keys.key_blocks)==48
+assert len(falling.data.vertices)==6500
+for v in (581,542):
+ o=sc.objects['Bather • Creased bathing towel '+str(v)]
+ assert o.parent.type=='ARMATURE' and len(o.data.shape_keys.key_blocks)==3
+print('Checked release of the slides and the swan dive, portraits and the gallery woodwork',flush=True)
+for k in (131,135,136,144,556,557):
+ assert 'Portrait modeling • '+str(k) in bpy.data.node_groups
+ assert len(bpy.data.node_groups['Portrait modeling • '+str(k)].animation_data.action.fcurves)==4
+assert 'Surf distance' in sc.objects['Pacific • ocean swell breaking toward shore'].data.attributes
+gallery=json.loads((NEAR/'silver.json').read_text())
+planks=json.loads((NEAR/'ribbon.json').read_text())
+assert len(gallery)==18 and len(planks)==6
+ward={'towel '+str(i): (sc.objects['Bather • Creased bathing towel '+str(i)],(f0,1443)) for i,f0 in [(581,743),(542,950)]}
+ward['dive spray']=falling,(802,849)
+ward['bead']=sc.objects[sills.booth],((1,449),(725,1443))
+ward['first dive']=first_dive,(386,434)
+for u,v in ((548,648),(480,333)):
+ ob=sc.objects['Bather • Creased bathing towel '+str(u)]
+ assert len(ob.data.vertices)==27840
+ assert len(ob.data.shape_keys.key_blocks)==3 and all(ob.name in w.objects for w in bpy.data.scenes)
+ ward['towel '+str(u)]=(ob,(1,v))
+for rec,prefix in ((gallery,'North gallery • dress details '),(planks,'Bathers at the rail • ')):
+ for k,x in rec.items():
+  owner=bpy.data.objects[x['name']]
+  added=bpy.data.objects[prefix+k]
+  assert added.parent==owner.parent==next(m for m in added.modifiers if m.type=='ARMATURE').object
+  assert len(added.vertex_groups)==len(owner.vertex_groups)==25
+  assert len(added.data.materials)==len(x['mats'])
+  assert len(added.data.vertices)==x['verts'] and len(added.data.polygons)==x['tris']
+  assert all(added.name in s.objects for s in bpy.data.scenes)
+  fit=np.load(NEAR/(x['file']+'.npz'))['fit']
+  if len(fit):
+   assert owner.modifiers.get('Tailoring') is not None
+   got=np.empty_like(fit);tag='Shoulder dart' if k=='621' else 'Gather'
+   owner.data.attributes[tag].data.foreach_get('vector',got.ravel())
+   assert np.max(np.abs(fit-got))<1e-7
+  dressed=(452,1440) if rec is gallery or k=='622' else WINDOWS[int(k)][::3]
+  for fc in added.animation_data.action.fcurves:
+   assert all((fc.evaluate(f)>.5)==(not dressed[0]<=f<=dressed[1]) for f in range(1,1441))
+  ward[k]=added,dressed
+  if rec is planks:
+   slot=list(np.load(root/'geometry'/'people'/(x['key']+'.npz'))['materials']).index('skin')
+   m=owner.material_slots[slot].material.node_tree
+   f0,f1,f2,f3=WINDOWS[int(k)]
+   w=np.array([m.animation_data.action.fcurves[0].evaluate(f) for f in range(1,1441)])
+   assert w[:f0].max()<1.e-5 and w[f1-1:f2].min()>.99999 and w[f3-1:].max()<1.e-5
+sp=bpy.data.objects['Running water • seven falls']
+assert sp.data==bpy.data.objects['Spray • cast water from hands, kicks and slide lips'].data
+assert sp.modifiers[0].node_group!=bpy.data.objects['Spray • cast water from hands, kicks and slide lips'].modifiers[0].node_group
+water=bpy.data.objects['Running water • yielding crests']
+assert len(water.data.vertices)==24948
+assert len(water.data.shape_keys.key_blocks)==5
+assert len(water.data.shape_keys.animation_data.action.fcurves)==4
+sea=bpy.data.objects['Seawater • capillary ripples and gravity waves']
+assert 'Breaker' in sea.data.attributes and 'Jet chop' in sea.data.attributes
+assert 'Capillary' in bpy.data.objects['Spray • cast water from hands, kicks and slide lips'].data.attributes
+assert all(i in bpy.data.node_groups for i in ('Tailoring • upper gallery','Portrait • gallery light','Passementerie • cotton, velvet, gold thread'))
+for grp in ['Tailoring • upper gallery','Portrait • gallery light','Passementerie • cotton, velvet, gold thread']:
+ f0=bpy.data.node_groups[grp].animation_data.action.fcurves[0]
+ assert f0.evaluate(1)==f0.evaluate(450)==f0.evaluate(451)==0. and f0.evaluate(452)==f0.evaluate(1440)==1.
+print('Verified 24 costume and portrait meshes, seven flowing slides and the capillary film',flush=True)
+pieces={**ROLES,'Overarm':('overarm  ·  242','bm05',242,505,519,588,604)}
+def validate_actor(role):
+ name,key,seed,a,b,c,d=pieces[role]
+ actor=bpy.data.objects[name]
+ extra=bpy.data.objects[role+' • hair and beads']
+ assert len(extra.data.materials)==5
+ assert len(extra.vertex_groups)==25 and actor.parent==extra.parent==next(m for m in extra.modifiers if m.type=='ARMATURE').object
+ assert all(extra.name in view.objects for view in bpy.data.scenes)
+ p=root/'geometry'/'close'/('sweep.npz' if role=='Overarm' else 'swept_'+key+'.npz')
+ q=np.load(p)
+ assert len(extra.data.vertices)==len(q['v']) and len(extra.data.polygons)==len(q['f'])
+ assert actor.material_slots[0].link=='OBJECT'
+ t=actor.material_slots[0].material.node_tree
+ s=next(n for n in t.nodes if n.type=='MIX_SHADER')
+ ix=t.animation_data.action.fcurves[0]
+ w=np.array([ix.evaluate(x) for x in range(1,1441)])
+ assert len(ix.keyframe_points)==5 and w[:a].max()<1e-5 and w[d-1:].max()<1e-5 and w[b-1:c].min()>.99999
+ assert min(w)>-.00001 and max(w)<1.00001
+ for c0 in extra.animation_data.action.fcurves:
+  assert all((c0.evaluate(x)>.5)==(not a<=x<=d) for x in range(1,1441))
+ print('Checked',role,name,len(q['v']),'vertices',len(q['f']),'triangles',a,b,c,d,flush=True)
+ return (extra,s.inputs[0])
+states={k:validate_actor(k) for k in pieces}
+
+from variety import lineup,passes
+from shoreflight import flight
+import breakwater
+rec=reads()
+assert len(rec)==105
+many={**passes,**lineup,**sun.last}
+if early:many.update(sun.early)
+assert len(many)==(105 if early else 65)
+def second(k,a,b,c,d):
+ if k in sun.early:return ((1,int(d)),)
+ hot=() if not early or k not in sun.secondary else ((1,583 if k in range(539,545) else 497),) if a>=880 else ((1,int(d)),)
+ m=(int(a),int(d) if d<1420 else 1443)
+ return (*hot,m)
+for k,(a,b,c,d4) in many.items():
+ d=rec[k]
+ actor=bpy.data.objects[d['name']]
+ ob=bpy.data.objects['Sea bathing • '+str(k)]
+ assert ob.parent==actor.parent==next(m for m in ob.modifiers if m.type=='ARMATURE').object
+ assert len(ob.vertex_groups)==len(actor.vertex_groups)==25
+ assert len(ob.data.vertices)==d['verts'] and len(ob.data.polygons)==d['tris']
+ assert all(ob.name in s.objects for s in bpy.data.scenes)
+ slot=list(np.load(root/'geometry'/'people'/(d['key']+'.npz'))['materials']).index('skin')
+ m=actor.material_slots[slot].material.node_tree
+ mix=next(n for n in m.nodes if n.type=='MIX_SHADER')
+ fc=m.animation_data.action.fcurves.find(mix.inputs[0].path_from_id('default_value'))
+ w=np.array([fc.evaluate(f) for f in range(1,1441)])
+ win=second(k,a,b,c,d4)
+ if early and k in sun.secondary and a>=880:
+  fade=win[0][1]
+  assert w[:fade-56].min()>.99999 and w[fade-1:a].max()<.0001,('fade',k,a,fade)
+ elif early and (k in sun.secondary or k in sun.early):
+  assert w[0]>.99999,('first',k,a)
+ else:assert w[:int(a)].max()<.0001,('late',k,a,w[:int(a)].max())
+ assert w[int(b)-1:int(c)].min()>.99999,(k,b,c)
+ if d4<=1440:assert w[int(d4)-1:].max()<.0001,(k,d4)
+ assert str(k) not in ward
+ for fc in ob.animation_data.action.fcurves:
+  if fc.data_path in ('hide_render','hide_viewport'):
+   assert all((fc.evaluate(f)>.5)==(not any(x<=f<=y for x,y in win)) for f in range(1,1441)),(k,fc.data_path,win)
+ ward[str(k)]=ob,win
+for k in sun.last:assert 'Portrait modeling • '+str(k) in bpy.data.node_groups
+grasp=bpy.data.node_groups['Loaded rings • finger release'].animation_data.action.fcurves[0]
+assert grasp.evaluate(592)==1.0 and grasp.evaluate(599)==0.
+for i in range(4):
+ a,b=flight(i)
+ o=bpy.data.objects['Western gull • %02d'%(i+1)]
+ assert len(o.data.shape_keys.key_blocks)==19
+ ward['gull'+str(i)]=o,((a,b),windline.interval(i)) if i<2 else (a,b)
+assert len(bpy.data.objects['Pacific • ocean swell breaking toward shore'].data.shape_keys.key_blocks)==13
+assert breakwater.PASS in sc.objects[breakwater.VEIL].data.attributes
+print('Checked',len(many),'rig pairs, 4 gulls, swell, grip and slide controls',flush=True)
+print('Contents',len(bpy.data.scenes),len(sc.objects),len(bpy.data.objects),len(bpy.data.actions),flush=True)
+assert len(bpy.data.scenes)==5 and not bpy.data.libraries and len(sc.objects)==2664
+assert len(bpy.data.objects)==2788 and len(bpy.data.actions)>=3275
+assert len(sc.timeline_markers)==11 and sc.render.fps==24 and sc.render.fps_base==1 and len(sc.sequence_editor.strips)==2
+assert all((s.frame_final_start,s.frame_final_end,s.volume,s.mute)==(1,1441,1.,False) for s in sc.sequence_editor.strips)
+assert all(q.use_fake_user and q.frame_current==q.frame_start==q.frame_end and q.camera.name.startswith('Study') for q in bpy.data.scenes if q!=sc)
+assert all(s.packed_file and s.filepath.startswith('//Packed/') for s in bpy.data.sounds)
+for so in bpy.data.sounds:
+ p=root/'sound'/'tracks'/'edit'/Path(so.filepath).name
+ assert p.stat().st_size==so.packed_file.size
+ assert sha256(p.read_bytes()).digest()==sha256(so.packed_file.data).digest()
+ print('Packed sound agrees with WAV',so.name,so.packed_file.size,flush=True)
+assert sc.render.engine=='CYCLES' and sc.cycles.samples==144 and sc.render.resolution_x==3840 and sc.render.resolution_y==2160
+assert sum(1 for i in bpy.data.images if i.users and i.source=='FILE' and i.packed_file and i.filepath.startswith('//Packed/'))==109
+assert not sc.render.use_sequencer and sc.frame_start==1 and sc.frame_end==1440
+assert all(t.as_string().strip() for t in bpy.data.texts)
+assert any('The Video Sequencer contains' in t.as_string() and 'CLOSE VIEWS' in t.as_string() for t in bpy.data.texts)
+assert bpy.data.texts['Film brief'].as_string().strip()==(root.parent/'outputs'/'Sutro-Baths-prompt.md').read_text().strip()
+print('Readme and film brief in the file',flush=True)
+for f in [1,46,67,180,232,288,289,314,336,350,351,386,404,414,422,432,433,434,435,449,450,451,452,453,456,470,493,504,505,517,524,556,568,576,577,583,599,604,605,610,614,615,620,629,640,647,663,664,672,673,681,684,693,701,714,720,721,723,724,725,727,735,743,766,801,802,815,824,838,849,850,852,864,865,883,916,930,941,950,952,965,1056,1076,1087,1134,1152,1210,1214,1256,1293,1440]:
+ sc.frame_set(f)
+ assert sc.objects['Pacific • ocean swell breaking toward shore'].hide_render==(474<f<1041)
+ v=ref[f-1]
+ eye=sc.camera
+ q=(Matrix.Rotation(-math.radians(v[3]),3,'Z')@Matrix.Rotation(math.radians(v[4]+90),3,'X')@Matrix.Rotation(math.radians(v[5]),3,'Z')).to_quaternion()
+ assert abs(eye.rotation_quaternion.dot(q))>.999999 and np.allclose(eye.location,v[:3])
+ assert abs(eye.data.dof.focus_distance-v[7])<.0001 and abs(eye.data.lens-v[6])<.0001
+ active={}
+ for name,(ob,span) in ward.items():
+  slots=span if isinstance(span[0],tuple) else (span,)
+  assert ob.hide_viewport==ob.hide_render==(not any(start<=f<=finish for start,finish in slots)),(name,f,slots,ob.hide_render)
+ assert sp.hide_render==sp.hide_viewport==water.hide_render==water.hide_viewport==(f<452)
+ for role,(e,skin) in states.items():
+  a,b,c,d=pieces[role][-4:]
+  assert e.hide_render==e.hide_viewport==(not a<=f<=d)
+  if f<=a or f>=d:assert skin.default_value<.00001
+  if b<=f<=c:assert skin.default_value>.99999
+  if not e.hide_render:active[role]=round(skin.default_value,3)
+ print('Frame',f,'detail',active,'focus',round(eye.data.dof.focus_distance,4),flush=True)
+sc.frame_set(1)
+if not check:
+ bpy.context.preferences.filepaths.save_version=0
+ assert origin!=dest and not dest.exists()
+ bpy.ops.wm.save_as_mainfile(filepath=str(dest),relative_remap=False,compress=True)
+print('Checked',len(sc.objects),'objects',len(bpy.data.actions),'actions',sc.frame_current,flush=True)

@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=12
+sha256sum -c logs/alder.sha256
+sha256sum -c logs/alder-inputs.sha256 >logs/alder-materials.txt
+sha256sum -c logs/alder-scene.sha256 >>logs/alder-materials.txt
+grep -q 'Checked 3309 objects' logs/alder-proof.txt
+grep -q '"Alder",848,1152' edit/exposures.json
+frames=$(venv/bin/python season.py Alder "$@")
+exec ./render Alder file scene/ALDER.blend fr "$frames" s 88 lo 9 ad .041

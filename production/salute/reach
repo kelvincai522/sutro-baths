@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+src=$1;shift;bank=$1;shift
+mkdir -p salute/banks/"$bank"
+log=salute/banks/"$bank"/pressure.txt
+sha256sum salute/{pack,tank,wetarm}.py salute/{level,measure}252.npz inlet/{jets,threads,whitecaps}.py >salute/banks/"$bank"/inputs.sha256
+if ! nice -n 15 venv/bin/python -u salute/pack.py "$src" "$bank" "$@" >> "$log" 2>&1;then tail -12 "$log"; exit 4; fi
+tail -6 "$log"
+sha256sum --check salute/banks/"$bank"/inputs.sha256 >/dev/null
+if [ -s salute/banks/"$bank"/report.json ];then
+ sha256sum salute/banks/"$bank"/{*.npz,report.json,bow*/*exr,bow*/event.json} >salute/banks/"$bank"/bake.sha256
+fi

@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+(
+flock 9
+if [ ! -s scene/WEIR.blend ];then
+ sha256sum -c logs/arch.sha256
+ sha256sum -c logs/arch-scene.sha256
+ sha256sum -c hydraulics/cache/skim/signature.sha256 > logs/weir-signature.txt
+ venv/bin/python make_weir.py
+ if [[ "${1:-}" = "rehearse" ]];then
+  nice -n 12 ./bl weir trial
+  cp logs/weir.log logs/weir-trial.txt
+  exit 0
+ fi
+ nice -n 13 ./bl weir
+ cp logs/weir.log logs/weir-dev.txt
+fi
+sha256sum scene/WEIR.blend >logs/weir.sha256
+nice -n 12 ./bl weir check mixdown
+venv/bin/python audiocheck.py hydraulics/cache/skim/sound |tee logs/weir-hear.txt
+cp logs/weir.log logs/weir-proof.txt
+sha256sum weir.py make_weir.py riderweight.py againstlight.py landings.py hydraulics/{flow.cpp,*.py} hydraulics/cache/skim/packed/*.exr hydraulics/cache/skim/sound/*.wav >logs/weir-scene.sha256
+) 9>hazel-ginkgo-serial.lock

@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+sha256sum -c logs/dawn.sha256
+sha256sum -c logs/dawn-scene.sha256 >logs/counter-dawn.txt
+test ! -s logs/Dawn.stop
+if [ "${1:-}" = trial ];then
+ ./render Exposure file scene/DAWN.blend fr 28,72 s 88 lo 11 ad .036
+fi
+for part in 96-108 143-231 109-142;do
+ if [ -f logs/Dawn.stop ];then break;fi
+ ./render Dawn file scene/DAWN.blend start "${part%-*}" end "${part#*-}" s "${2:-116}" lo "${3:-14}" ad "${4:-.031}"
+done

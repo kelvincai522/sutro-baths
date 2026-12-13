@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 NUMBA_NUM_THREADS=2
+export NUMBA_CACHE_DIR="$PWD/windows/draught/nb"
+n="$PWD/windows/draught"
+nice -n 15 venv/bin/python -u "$n/$1.py" "${@:2}" >"$n/$1.log" 2>&1 || { tail -12 "$n/$1.log";exit 1; }
+tail -5 "$n/$1.log"

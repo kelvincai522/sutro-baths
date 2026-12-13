@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3
+nice -n 15 flock hazel-ginkgo-serial.lock ./bin/blender -t 3 -b --factory-startup --python-exit-code 1 -P windows/strand/shadow.py -- "$@" >windows/strand/shadow.log 2>&1 || { tail -12 windows/strand/shadow.log;exit 1; }
+nice -n 15 venv/bin/python post/northlight.py "$1" P "${@:2}"

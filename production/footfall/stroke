@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+key=${1:-tuck}
+scale=${2:-2}
+log=footfall/"$key"-volume.txt
+sha256sum footfall/{collision.py,measure444.npz} impact/surface/guarded.so whitecap/tank.py hydro.py >footfall/"$key"-input.sha256
+if ! nice -n 15 venv/bin/python -u footfall/collision.py "$key" "$scale" >"$log" 2>&1;then tail -15 "$log";exit 4;fi
+sha256sum --check footfall/"$key"-input.sha256
+ls data/"$key"_high/{0837,0841,0842,0855,0866,0886}.v
+tail -4 "$log"

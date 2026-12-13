@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3
+nice -n 14 flock hazel-ginkgo-serial.lock ./bin/blender -t 4 -b --factory-startup --python-exit-code 1 -P windows/draught/detail.py -- "$@" >windows/draught/detail.log 2>&1 || { tail -10 windows/draught/detail.log;exit 1; }
+nice -n 14 venv/bin/python post/northlight.py "$1" P "${@:2}"

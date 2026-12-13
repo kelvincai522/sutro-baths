@@ -1,0 +1,53 @@
+<section id="shore" aria-labelledby="shoretitle">
+ <div class="sectionhead">
+  <div><span class="upper">From the Cliff House</span><h2 id="shoretitle">The western shore</h2></div>
+  <p>Step outside the hall. The low wall of rock below Flag Rock breaks the swell. Beyond it, a narrow line of rails runs along the windows towards Point Lobos.{% if file_size('Sutro-Baths-Coast-and-Hall-4K.mp4') %} <a href="Sutro-Baths-Coast-and-Hall-4K.mp4" target="_blank" rel="noopener">Watch the coast and hall together in 4K</a> (72 seconds, {{ file_size('Sutro-Baths-Coast-and-Hall-4K.mp4') }}). The camera moves inside at 00:12.{% endif %}</p>
+ </div>
+ <div class="seaside">
+  <div class="alongshore">
+   {% if shore.live %}
+   <video id="seaMovie" aria-label="A twelve-second flight north over the Sutro Baths breakwater" preload="none" controls playsinline poster="{{ shore.poster }}" src="{{ shore.coast }}"><track label="Sounds of the coast" kind="captions" srclang="en" src="{{ shore.cc }}"></video>
+   <div id="seaError" role="status" hidden>Keep the coast film in the same folder as this guide to play it here.</div>
+   {% else %}
+   <img width="1648" height="927" alt="The long western windows, the tram rails and the rocks at the foot of the bluff" loading="lazy" src="{{ shore.poster }}">
+   {% endif %}
+   <div class="seaCaption">
+   {% if shore.live %}
+    <span>12 seconds &nbsp; / &nbsp; 4K UHD</span>
+    <a download href="{{ shore.coast }}">Film · {{ file_size(shore.coast) }} ↓</a>
+    {% if shore.editor %}<a download href="{{ shore.source }}">Blender · {{ file_size(shore.source) }} ↓</a>{% endif %}
+   {% else %}
+    <span>In progress &nbsp; / &nbsp; Exterior camera study</span>
+   {% endif %}
+   </div>
+  </div>
+  <div class="shoreNotes">
+   <article>
+    <h3>{% if shore.live %}<button class="shMark" data-sh="1" aria-label="Start at the Cliff House">00:00</button>{% endif %}The rock with a flag</h3>
+    <p>Find the flagstaff on the rock in {{ ref('T06','the wide panorama') }}. The {{ ref('T07','closer view') }} shows the wall connecting the rock to the building. The {{ ref('TALUS','Park Service report') }} describes a crest 25 feet wide on a 75-foot base.</p>
+   </article>
+   <article>
+    <h3>{% if shore.live %}<button class="shMark" data-sh="126" aria-label="Go to the crossing">00:05</button>{% endif %}Two low rocks</h3>
+    <p>Look left of the bluff for a pair of rocks just above the waves. Their position comes from the photograph, a {{ ref('COASTMAP','1903 Coast Survey chart') }} and {{ ref('NOAA','modern elevation data') }}. The distant hills are across the water in Marin.</p>
+   </article>
+   <article>
+    <h3>{% if shore.live %}<button class="shMark" data-sh="224" aria-label="Go to the west windows">00:09</button>{% endif %}White water</h3>
+    <p>Beyond the end wall the ocean fed the baths. Two views from about 1912 show {{ ref('T16','a wave at the sluice') }} and {{ ref('T18','the channel behind it') }}. The film follows the seaward side of the glass.</p>
+   </article>
+  </div>
+ </div>
+ <details class="fold"><summary>Reading the shoreline and hearing the surf</summary><div class="col2">
+  <div><h3>The shape of the ground</h3>
+   <p>On {{ ref('N66','the rocky slope during construction') }}, a man in a dark coat gives the boulders their scale. The {{ ref('N56','aerial photograph from about 1941') }} shows how the shore wrapped around the western wall.</p>
+   <p>The headland uses the {{ ref('TERRAIN','2023 USGS laser survey of San Francisco') }}. The horizon uses {{ ref('MARIN','USGS terrain data') }}. The {{ ref('BATH','offshore survey') }} and {{ ref('NOAA','NOAA coastal model') }} help place the shallows. The modern shoreline has changed. Historic photographs guide the rebuilt ledges, the tracks, the boarded windows and the two ends of the wall.</p>
+   <p>The boulders and plants are arranged by hand and by slope. Tide height, weather, individual shrubs and the worker at the cart are interpretations.</p>
+   <p>In <a href="https://opensfhistory.org/Panorama/wnp70.0410.jpg" target="_blank" rel="noopener noreferrer">OpenSFHistory’s panorama from around 1901</a>, look for a straight edge running partway along the rock wall from the tramway. I modeled it in timber. The view leaves its purpose uncertain, along with the contents of the two piles in the yard.</p>
+  </div>
+  <div><h3>When a wave breaks</h3>
+   <p>In the model each crest meets a different depth of water around the rocks. The surface, whirl of foam and airborne spray have separate motion. A useful visual reference was Disney Animation’s {{ ref('WAVES','study of breaking waves') }}.</p>
+   <p>Two bands of {{ ref('SLP','short waves') }} break up the reflections. Foam gathers at a crest and drifts away with the current. {{ ref('FOAM','Field measurements of breaking waves') }} helped guide how the foam spreads and fades.</p>
+   <p>Watch for the dark wing tips of {{ ref('GULL','western gulls') }}. {{ ref('SHORELIFE','The Park Service guide to Lands End') }} describes local birds and their habitat.</p>
+   <p>The stereo mix combines National Park Service recordings of {{ ref('BIRD','western gulls at Golden Gate') }} and {{ ref('SPUME','surf at Olympic National Park') }} with {{ ref('SHINGLE','shore recordings by jasinski') }}. The gull calls follow the animated birds. Wind, distance and travel time affect the mix.</p>
+  </div>
+ </div></details>
+</section>

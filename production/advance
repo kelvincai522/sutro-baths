@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+log="logs/do${1:-FGH}.txt"
+if ! nice -n 16 venv/bin/python post/remaining.py "$@" >> "$log" 2>&1;then tail -16 "$log";exit 3;fi
+tail -4 "$log"

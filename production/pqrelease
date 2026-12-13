@@ -1,0 +1,16 @@
+#!/bin/bash
+# Carry out a single x265 pass during photography and verify after the last exposure.
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+name=Sutro-Baths-4K-HDR
+log=logs/release-tidewater-pq.txt
+exec > >(tee "$log") 2>&1
+if [[ "${1:-}" != resume ]];then
+ nice -n 18 venv/bin/python -u post/earlypq.py --film
+fi
+nice -n 16 venv/bin/python -u post/telecine.py tidewater-pq -s 1 -e 1440 --resume --test -o "$name"
+nice -n 16 venv/bin/python -u post/hdrqc.py "edit/$name.mp4" -s 1 -e 1440 --snap 1,60,166,230,289,389,414,427,446,447,448,455,472,487,523,525,529,556,568,592,727,738,824,834,965,1071,1134,1205,1327,1420,1440
+cp "edit/$name.mp4" "../outputs/.$name.install"
+cmp "../outputs/.$name.install" "edit/$name.mp4"
+mv "../outputs/.$name.install" "../outputs/$name.mp4"
+echo "Verified 10-bit HEVC print at $(date -u)"

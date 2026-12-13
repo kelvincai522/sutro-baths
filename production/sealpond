@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+(
+flock 9
+sha256sum --check --quiet logs/delta.sha256
+sha256sum -c logs/delta-scene.sha256 >logs/basis-pond.txt
+sha256sum -c logs/pond-inputs.sha256 >>logs/basis-pond.txt
+venv/bin/python make_pond.py
+if ! [ -s scene/POND.blend ];then
+ nice -n 14 ./bl pond
+ cp logs/pond.log logs/pond-dev.txt
+fi
+sha256sum scene/POND.blend >logs/pond.sha256
+nice -n 13 ./bl pond check mixdown
+venv/bin/python audiocheck.py rushing/cache/copper-sound |tee logs/pond-hear.txt
+cp logs/pond.log logs/pond-proof.txt
+sha256sum pond.py make_pond.py logs/delta-scene.sha256 logs/pond-inputs.sha256 logs/delta.sha256 paddling.py undertow.py aeration/{__init__,transport,pack}.py aeration/pond/packed/{schedule.json,*.exr} rushing/cache/copper-sound/*.wav >logs/pond-scene.sha256
+) 9>hazel-ginkgo-serial.lock

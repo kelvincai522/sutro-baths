@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+(
+flock 9
+if ! [ -s scene/DAWN.blend ];then
+ sha256sum -c logs/curl.sha256
+ sha256sum -c logs/curl-scene.sha256 > logs/basis-dawn.txt
+ sha256sum -c inlet/{cove-gulf,launch-gulf,salt-render}.sha256 >> logs/basis-dawn.txt
+ venv/bin/python make_dawn.py
+ if [[ "${1:-}" = "rehearse" ]];then
+  nice -n 14 ./bl dawn trial
+  cp logs/dawn.log logs/dawn-trial.txt
+  exit 0
+ fi
+ nice -n 13 ./bl dawn
+ cp logs/dawn.log logs/dawn-dev.txt
+fi
+sha256sum scene/DAWN.blend >logs/dawn.sha256
+nice -n 13 ./bl dawn check mixdown
+venv/bin/python audiocheck.py inlet/sound |tee logs/dawn-hear.txt
+cp logs/dawn.log logs/dawn-proof.txt
+sha256sum dawn.py make_dawn.py firstranks.py ebb.py plunge.py inlet/{palette,native,jersey,sculls,microphones}.py inlet/{cove-gulf,launch-gulf,salt-render}.sha256 inlet/sound/*.wav >logs/dawn-scene.sha256
+) 9>hazel-ginkgo-serial.lock

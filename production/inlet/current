@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+run="${1:-gulf}"
+for t in cove launch;do
+ end=0085
+ if [ "$t" = launch ];then end=0225;fi
+ guard="inlet/$t-$run.sha256"
+ if ! test -s "$guard";then
+  sha256sum inlet/"$t"{,_new,_solid}.npz plunge.py inlet/{trial,contact,audit}.py hydro.py impact/{clothes.cu,surface/{channels.cu,balanced.py,guarded.so}} > "$guard".part
+  mv "$guard".part "$guard"
+ fi
+ sha256sum -c "$guard" > /dev/null
+ head -2 /sys/fs/cgroup/memory.stat
+ nvidia-smi --query-gpu=memory.used,memory.free --format=csv
+ if ! test -s data/"${run}_$t"/"$end".v; then
+  nice -n 16 venv/bin/python -u inlet/contact.py "$t" "$run" > inlet/"$t-$run".txt 2>&1 || { tail -12 inlet/"$t-$run".txt;exit 3; }
+  sha256sum -c "$guard" > /dev/null
+ fi
+ tail -2 inlet/"$t-$run".txt
+done
+for t in cove launch;do
+ if ! test -s geometry/spray/"${run}_$t"/spray.npy;then nice -n 17 venv/bin/python crest.py "$run" "$t" >inlet/"$t-$run"-skin.txt 2>&1 || { tail -12 inlet/"$t-$run"-skin.txt;exit 7; };fi
+ tail -1 inlet/"$t-$run"-skin.txt
+done

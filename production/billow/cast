@@ -1,0 +1,5 @@
+#!/bin/bash
+set -euo pipefail
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+nice -n16 venv/bin/python -u billow/surge.py "$1" >billow/"$1".log 2>&1 || { tail -14 billow/"$1".log;exit 1; }
+tail -4 billow/"$1".log

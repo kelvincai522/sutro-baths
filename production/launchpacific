@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=8 MALLOC_ARENA_MAX=4
+sha256sum -c logs/FARALLON.sha256
+sha256sum -c logs/FARALLON-scene.sha256 >logs/farallon-flight.txt
+test ! -f logs/Farallon.stop
+if [ "$#" = 0 ];then set -- 1 288;fi
+exec ./render Farallon file scene/FARALLON.blend start "$1" end "$2" w 3840 s 84 ad .04 lo 10 dir previews/shore

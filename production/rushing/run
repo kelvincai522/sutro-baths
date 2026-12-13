@@ -1,0 +1,41 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"/..
+export NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+person="${1:?}"
+key="${2:-trial}"
+mode="${3:-proxy}"
+case "$person" in
+83) export SUTRO_RUN=5; off=409;drag=.001317;rate=.01856;slip=127;;
+449) export SUTRO_RUN=3; off=608;drag=.001209;rate=.01797;slip=134;;
+*)exit 5;;
+esac
+case "${4:-fast}" in
+ fast) n=606;m=64;t=136;;
+ full) n=1024;m=98;t=224;;
+ fine) n=1440;m=144;t=320;;
+esac
+label="$key$person"
+p=rushing/cache/$label
+mkdir -p "$p"
+if [ "$mode" = "proxy" ];then
+ nice -n 16 venv/bin/python rushing/fields.py "$label" "$n" "$m"
+ SUTRO_RUN=$SUTRO_RUN nice -n 16 venv/bin/python rushing/lid.py
+elif [ "$mode" = "live" ] || [ "$mode" = "pre" ];then
+ prefix=""
+ if [ "$mode" = "pre" ];then prefix=pre;fi
+ cp "hazel2/${prefix}contact$person.npz" "$p/contact.npz"
+ cp "hazel2/${prefix}underside$person.npz" "$p/underside.npz"
+ nice -n 16 venv/bin/python rushing/lid.py "$label" --folder "$p" --n "$n" --m "$m" --aa 3 > "$p/track.log"
+ tail -3 "$p/track.log"
+else exit 5; fi
+(
+cd "$p"
+echo "$t" > steps.txt
+printf '656 778 4 8\n' > span.txt
+nice -n 16 ../../flow "$t" 575 778 656 $drag 5.86 $rate $slip "$off" > water.log
+tail -2 water.log
+)
+nice -n 16 venv/bin/python rushing/nappe.py "$label" "$mode" > "$p/book.log"
+tail -5 "$p/book.log"
+sha256sum "$p"/*.npz "$p"/packed/*.{exr,npz,json} "$p"/steps.txt > "$p"/signature.sha256

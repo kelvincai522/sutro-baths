@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+sha256sum -c --quiet salute/banks/drift/inputs.sha256
+sha256sum -c --quiet salute/banks/drift/bake.sha256
+grep -q '^Passed' salute/drift-verify.txt
+grep -q '^Boundaries 32' sideglance/check.log
+sha256sum newreach.py turnstroke/{__init__,native}.py turnheads.py salute/{poses,layer}.npz salute/banks/drift/{inputs.sha256,bake.sha256} gathering.py gathering/{pose,walk,comb}{496,497}.npz arrival.py arrival/poses.npz gentleman.py gentleman/poses.npz encounter.py leafage.py bristles.py fibreline.py pearlset.py warmth.py tresses.py arbour/{roots,support,bundle137,bundle138,bundle141}.npz balancing.py springline.py springline/poses.npz make_alder.py >logs/alder-inputs.sha256

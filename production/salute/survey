@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3
+for k in "$@"; do
+ log=salute/survey$k.txt
+ nice -n 17 flock oars.lock venv/bin/python smallstudy 3.84 ./bin/blender -t 3 -b --factory-startup --python-exit-code 1 -P salute/measure.py -- "$k" >"$log" 2>&1 || { tail -9 "$log";exit 1; }
+ tail -5 "$log"
+done

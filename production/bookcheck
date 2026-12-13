@@ -1,0 +1,19 @@
+#!/bin/bash
+# Independent Blender read in a full scene slot and native file install.
+set -euo pipefail
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+case "${1:-}" in
+ hall) label=SILVER;script=alder;read=(src SILVER.blend);dest=Sutro-Baths.blend;;
+ shore) label=BREAKER;script=farallon;read=(file BREAKER.blend);dest=Sutro-Baths-Western-Shore.blend;;
+ *) exit 6;;
+esac
+src="scene/$label.blend"
+sha256sum -c "logs/$label.sha256"
+nice -n 14 ./bl "$script" check "${read[@]}"
+cp "logs/$script.log" "logs/$label-check.txt"
+stage="../outputs/.$dest.new"
+cp "$src" "$stage"
+cmp "$src" "$stage"
+mv "$stage" "../outputs/$dest"
+nice -n 14 ./bin/blender -t 10 -b --factory-startup "../outputs/$dest" --python-exit-code 1 -P atelier/openbook.py -- "$1" >"logs/$label-portable.txt" 2>&1 || { tail -13 "logs/$label-portable.txt";exit 5; }
+tail -8 "logs/$label-portable.txt"

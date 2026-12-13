@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3 NUMBA_NUM_THREADS=3
+export NUMBA_CACHE_DIR="$PWD/windows/strand/nb"
+cd windows/strand
+nice -n 13 ../../venv/bin/python -u "$1".py "${@:2}" >"$1"-log.txt 2>&1 || { tail -12 "$1"-log.txt;exit 1; }
+tail -5 "$1"-log.txt

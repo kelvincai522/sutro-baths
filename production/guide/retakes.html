@@ -1,0 +1,34 @@
+{% if retakes %}
+<section id="takes" aria-labelledby="compare-title" hidden>
+ <div class="retintro">
+  <h3 id="compare-title">Two takes, frame by frame</h3>
+  <p>Drag the slider or play a loop to compare the same moment in two renders.</p>
+ </div>
+ <div class="retselect" role="group" aria-label="Choose a detail to compare">
+ {% for r in retakes %}<button type="button" data-detail="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ r.name }}</button>{% endfor %}
+ </div>
+ <div class="retscope" aria-busy="true">
+  <figure><canvas width="768" height="480" role="img" aria-label="Earlier render"></canvas><figcaption>Earlier</figcaption></figure>
+  <figure><canvas width="768" height="480" role="img" aria-label="Revised render"></canvas><figcaption>Revised</figcaption></figure>
+ </div>
+ <div class="retcontrols">
+  <div class="retbuttons">
+   <button id="loopDetail" aria-pressed="false" title="Play comparison"><span aria-hidden="true">▶</span> Play</button>
+   <button id="retBack" aria-label="Previous comparison frame" title="One frame back">‹</button>
+   <button id="retNext" aria-label="Next comparison frame" title="One frame ahead">›</button>
+  </div>
+  <label class="speed">Speed <select id="retSpeed" aria-label="Comparison playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1">1×</option></select></label>
+  <input type="range" id="scrubDetail" min="0" max="23" step="1" value="0" aria-label="Comparison frame">
+  <output id="retStamp" for="scrubDetail" aria-live="off"></output>
+ </div>
+ <div class="retcopy">
+  <p id="retCaption" aria-live="polite"></p>
+  <button class="jumpcut" id="retFilm" data-cue="{{retakes[0].home}}">{% if screening %}Find in the screening copy{% else %}View in the film{% endif %} <span aria-hidden="true">↗</span></button>
+ </div>
+ <div class="reaction" hidden id="retReaction">
+   <h4>From an earlier screening</h4>
+   <p id="retVerdict"></p>
+ </div>
+</section>
+<script id="retakesData" type="application/json">{{ js(retakes) }}</script>
+{% endif %}

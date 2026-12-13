@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eo pipefail
+export OPENBLAS_NUM_THREADS=1
+nice -n 17 flock hands-only.lock ./bin/blender -t 3 -b --factory-startup --python-exit-code 1 -P inlet/draw.py -- "$@" >inlet/draw.txt 2>&1 || { tail -14 inlet/draw.txt;exit 1; }
+tail -17 inlet/draw.txt

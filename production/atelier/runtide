@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+export PATH="$PWD/bin:$PATH" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+key="${1:-TestGrey}"
+first="${2:-86}"
+end="${3:-93}"
+stub="${4:-coast-proof}"
+place="previews/shore/$key"
+if [ "$key" = TestGrey ];then
+ place="previews/shore/Slate"
+ nice -n 18 venv/bin/python post/foreshore.py develop -k "$key" -s "$first" -e "$end"
+fi
+p="atelier/Sutro-Finishing"
+nice -n 17 venv/bin/python -u "$p"/develop.py "$place" -o "atelier/$stub" --shore --range "$first" "$end"
+nice -n 16 venv/bin/python - "$key" "$first" "$end" "$stub" <<'PY'
+import sys,cv2,numpy as np
+from pathlib import Path
+key,start,last,stub=sys.argv[1:]
+for f in range(int(start),int(last)+1):
+ n=f'{f:04d}'
+ rgb=cv2.imread(f'atelier/{stub}/SDR/{n}.png',cv2.IMREAD_UNCHANGED)[:,:,::-1]
+ h,w,c=rgb.shape
+ gbr=np.memmap('digital/'+key+'P/'+n+'.gbr',mode='r',dtype='<u2',shape=(3,h,w))
+ e=cv2.absdiff(np.ascontiguousarray(rgb),np.ascontiguousarray(gbr[[2,0,1]].transpose(1,2,0)))
+ print(f,'code differences mean',e.mean(),'max',e.max())
+ assert e.mean()<.01 and e.max()<2
+PY
+nice -n 16 venv/bin/python -u "$p"/assemble.py "atelier/$stub" "atelier/$stub".mp4 --range "$first" "$end" --preset medium

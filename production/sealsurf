@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eo pipefail
+nice -n 11 ./bl surf
+cp logs/surf.log logs/surf-dev.txt
+sha256sum scene/SURF.blend >logs/surf.sha256
+nice -n 11 ./bl surf check
+cp logs/surf.log logs/surf-proof.txt

@@ -1,0 +1,4 @@
+#!/bin/bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3
+nice -n 16 flock hands-only.lock ./bin/blender -t 3 -b --factory-startup --python-exit-code 1 -P inlet/showers.py -- "$@" > inlet/showers.txt 2>&1
+s=$?; tail -8 inlet/showers.txt |cut -c1-150;exit "$s"

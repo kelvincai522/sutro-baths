@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+(
+flock 9
+if ! [ -s scene/TOWER.blend ];then
+ sha256sum -c logs/dawn.sha256
+ sha256sum -c logs/dawn-scene.sha256 > logs/basis-tower.txt
+ sha256sum -c logs/footwork.sha256 >> logs/basis-tower.txt
+ sha256sum -c rushing/cache/copper{83,449}/signature.sha256 >> logs/basis-tower.txt
+ venv/bin/python make_tower.py
+ if [[ "${1:-}" = "trial" ]];then
+  nice -n 14 ./bl tower trial
+  cp logs/tower.log logs/tower-trial.txt
+  exit 0
+ fi
+ nice -n 13 ./bl tower
+ cp logs/tower.log logs/tower-dev.txt
+fi
+sha256sum scene/TOWER.blend >logs/tower.sha256
+nice -n 13 ./bl tower check mixdown
+venv/bin/python audiocheck.py rushing/cache/copper-sound |tee logs/tower-hear.txt
+cp logs/tower.log logs/tower-proof.txt
+sha256sum tower.py make_tower.py turning.py footboard.py lacing.py passing.py passmarks.py doubleride.py rushing/{both,pool83,pool449,write,score,lid,track,streams}.py rushing/cache/copper{83,449}/signature.sha256 rushing/cache/copper-sound/*.wav >logs/tower-scene.sha256
+) 9>hazel-ginkgo-serial.lock

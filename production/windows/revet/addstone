@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eo pipefail
+cd "$(dirname "$0")"/../..
+OPENBLAS_NUM_THREADS=1 nice -n 17 flock crest-only.lock ./bin/blender -t 3 -b --factory-startup --python-exit-code 1 -P windows/revet/talushold.py >windows/revet/talus.log 2>&1 || { tail -11 windows/revet/talus.log;exit 3; }
+grep -E 'Added|Break surface' windows/revet/talus.log

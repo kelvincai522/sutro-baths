@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+scene="$1";run="$2"
+dir=wake79
+venv/bin/python "$dir/build.py"
+vol="$dir/$run-faces.txt";water="$dir/$run-spray.txt"
+nice -n 16 venv/bin/python -u "$dir/bounds.py" "$scene" "$run" >"$vol" 2>&1 || { tail -12 "$vol";exit 1; }
+tail -2 "$vol"
+nice -n 16 venv/bin/python -u "$dir/roll.py" north "$run" "$run" "$scene" >"$water" 2>&1 || { tail -12 "$water";exit 1; }
+head -3 "$water";tail -3 "$water"
+sha256sum "$dir"/{build,bounds,bubbles,radiate,roll}.py "$dir/banks/$run/north/"* >"$dir/$run-pressure.sha256"

@@ -1,0 +1,35 @@
+#!/bin/bash
+# Produce a seekable Blender file and verify every byte apart from the in-file preview.
+set -euo pipefail
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+case "${1:-}" in
+ hall) src=ALDER;packed=QUARTZ;label=SILVER;kind=alder;photo=../outputs/Previews/Bathers-below-the-balcony.jpg;crop=862;;
+ shore) src=FARALLON;packed=GNEISS;label=BREAKER;kind=FARALLON;photo=previews/shore/FarallonP/${2:-0103}.jpg;crop="${3:-1144}";;
+ *) exit 6;;
+esac
+subject="scene/$src.blend"
+staged="scene/$packed.blend"
+edition="scene/$label.blend"
+icon="previews/thumb/$label.png"
+test -s "$photo" && test -s "$subject"
+sha256sum -c "logs/$kind.sha256"
+sha256sum -c "logs/$kind-scene.sha256" >"logs/$kind-print-source.txt"
+if [ -f "$edition" ];then echo "Already stamped";sha256sum -c "logs/$label.sha256";exit;fi
+if [ ! -f "$staged" ];then
+ nice -n 18 venv/bin/python -u compress.py "$subject" "$staged.tmp" 16 5 1 > "logs/compact-$label.txt" 2>&1 || { tail -5 "logs/compact-$label.txt";exit 1; }
+ tail -2 "logs/compact-$label.txt"
+ mv "$staged.tmp" "$staged"
+ sha256sum "$staged" >"logs/$packed.sha256"
+fi
+sha256sum -c "logs/$packed.sha256"
+ffmpeg -nostdin -hide_banner -v error -threads 1 -y -i "$photo" -filter_threads 1 -vf "crop=2160:2160:$crop:0,scale=256:256:flags=lanczos" -frames:v 1 -threads 1 "$icon"
+nice -n 17 venv/bin/python -u - "$staged" "$edition" "$icon" <<'PY' | tee "logs/thumb-$label.txt"
+from thumbopal import stamp,root
+import sys
+src,dst,pic=[root/p for p in sys.argv[1:]]
+tmp=dst.with_name('.preview-'+dst.name)
+if tmp.exists():tmp.unlink()
+stamp(src,tmp,pic)
+tmp.replace(dst)
+PY
+sha256sum "$edition" >"logs/$label.sha256"

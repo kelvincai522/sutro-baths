@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sutro Baths · San Francisco, circa 1900</title>
+<meta name="description" content="An illustrated companion to a 60-second film through San Francisco’s Sutro Baths. Follow the camera, study twelve stills or compare the model to photographs from the Park Archives.">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+{{ licenses }}
+<style>
+@font-face{font-family:Oswald;src:url('{{ fonts.osw }}') format('woff2');font-weight:200 700;font-display:swap}
+@font-face{font-family:Libre;src:url('{{ fonts.bask }}') format('woff2');font-weight:400 700;font-display:swap}
+{% include "style.css" %}
+{% include "coast.css" %}
+{% include "retakes.css" %}
+</style>
+</head>
+<body>
+<a href="#film" class="skip">Skip to film</a>
+<div class="shell">
+<header id="top">
+ <div class="titleline"><span class="seal">{{ logo }}</span><div><h1>Sutro Baths</h1><p class="upper">San Francisco &nbsp; / &nbsp; Circa 1900</p></div></div>
+ <nav aria-label="Sections"><a href="#film">Film</a><a href="#prints">Stills</a><a href="#shore">Coast</a><a href="#then">Pairs</a><a href="#archive">Archive</a><a href="#credits">Notes</a></nav>
+</header>
+<main>
+<section id="film" aria-label="Fly-through and interactive camera plan">
+ <div class="screen">
+  <div class="media">
+   <div class="topline"><h2 class="upper" id="viewNam">The film</h2><span class="format" aria-label="Duration and technical details" id="format">60 seconds &nbsp; / &nbsp; 4K UHD &nbsp; / &nbsp; 24 fps</span></div>
+   <div class="projector">
+    <video id="movie" preload="metadata" playsinline controls aria-label="Sutro Baths, a historical reconstruction with original music and pool sounds" aria-describedby="movie-info"><track id="audioCaptions" kind="captions" label="Sounds and music" srclang="en" src="{{ ccdata }}"></video>
+    <button id="standalone" aria-label="View this photograph" hidden><img id="backup" alt=""></button>
+   </div>
+   <div id="sourcebar" class="strip">
+    <div class="editions">
+     <span class="tiny">Play</span>
+     <button class="res current" id="edition4" data-file="{{ movie }}" aria-pressed="true">4K</button>
+     {% if secondary %}<button class="res" id="edition2" data-file="{{ secondary }}" aria-pressed="false">1080p</button>{% endif %}
+     {% if screening %}<button hidden class="res" id="editionS" data-file="Previews/Sutro-Baths-Screening.mp4" aria-pressed="false">720p</button>{% endif %}
+    </div>
+    <div class="filmtools" aria-label="Frame controls and captions">
+     <button class="framestep" id="priorFrame" aria-label="Previous frame" aria-keyshortcuts="," title="Previous frame (comma)" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5L9 12l10 7Z"/></svg>
+     </button>
+     <button class="framestep" id="nextFrame" aria-label="Next frame" aria-keyshortcuts="." title="Next frame (period)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg>
+     </button>
+     <button id="sounds" aria-pressed="false" aria-label="Sound captions" title="Sound captions"><span aria-hidden="true">CC</span></button>
+    </div>
+    <span hidden id="offline">Stills mode · Place the MP4 beside this guide or choose it here.</span>
+    <label for="local" class="filebutton"><input type="file" id="local" aria-label="Choose a local film" accept="video/mp4,video/*"><span>Choose film</span>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h6l2 3h8v13H4zM4 10h16"/></svg>
+    </label>
+   </div>
+  </div>
+  <aside class="mapbox" aria-label="Move through the film using the camera path">
+   <div class="topline"><h2 class="upper">Camera path</h2><button id="expand-map" class="iconbutton" title="Enlarge the plan" aria-label="Enlarge the plan" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+   </button></div>
+   <div class="plot">{{ plan }}</div>
+   <div class="strip precise" id="measure"><span id="height">6.3 m high</span><span id="lens">22 mm</span><span id="distance">0 m</span></div>
+  </aside>
+ </div>
+ <div class="reader">
+  <div class="chapters">
+   <button class="turn back" id="prev" aria-label="Previous chapter"><span aria-hidden="true">←</span></button>
+   <div class="chapter">
+    <span class="tiny" id="time">{{ nav[0].time }}</span>
+    <h3 id="scene-name">{{ nav[0].title }}</h3>
+   </div>
+   <button class="turn" id="nxt" aria-label="Next chapter"><span aria-hidden="true">→</span></button>
+  </div>
+  <p id="note">{{ nav[0].note }}</p>
+ </div>
+ <div class="indexed" aria-label="Eleven chapters">
+ {% for it in nav %}<button class="goto{{ ' selected' if loop.first else '' }}" data-goto="{{ it.frame }}" title="{{ it.title }} · {{ it.time }}" aria-label="{{ it.num }} {{ it.title }}">{{ it.num }}</button>{% endfor %}
+ </div>
+ <details class="instructions"><summary>Following the camera{% if file_size('Sutro-Baths-Coast-and-Hall-4K.mp4') %} and saving the films{% endif %}</summary>
+  <div class="col2">
+    <p id="movie-info">A single camera descends from the promenade, follows a diver underwater, passes the slides and rises over the smaller pools. Select any number on the plan to jump to that chapter. {% if file_size('Sutro-Baths-Coast-and-Hall-4K.mp4') %}The <a href="Sutro-Baths-Coast-and-Hall-4K.mp4" target="_blank" rel="noopener">72-second cut</a> opens on the western shore and continues with the full tour. {% endif %}Select CC for captions describing the music and sounds. Use the frame buttons, or press comma and period, to pause and step through the motion.</p>
+    <p>The 163-meter line traces the camera in the Blender model. The dashed section is underwater. The fan shows the horizontal field of view in air. The measurements give height relative to the water, focal length and distance traveled. Time is shown in minutes, seconds and frames at 24 fps.</p>
+  </div>
+  {% if file_size('Sutro-Baths-Coast-and-Hall-4K.mp4') and file_size(movie) and file_size(shore.coast) %}
+  <div class="col2 options">
+   <p>Save <a href="Sutro-Baths-Coast-and-Hall-4K.mp4" download>Coast and Hall</a> ({{ file_size('Sutro-Baths-Coast-and-Hall-4K.mp4') }}) to watch the full 72 seconds in 4K with stereo sound and optional English sound captions.</p>
+   <p>For the individual shots, download <a href="{{ shore.coast }}" download>The Western Shore</a> (12 seconds, {{ file_size(shore.coast) }}) or <a href="{{ movie }}" download>The Hall</a> (60 seconds, {{ file_size(movie) }}).</p>
+  </div>
+  {% endif %}
+  {% if file_size('Sutro-Baths-Dive-3D.html') %}
+  <p>For a closer look at the splash, <a href="Sutro-Baths-Dive-3D.html" target="_blank" rel="noopener">watch the eight-second dive in 3D</a> ({{ file_size('Sutro-Baths-Dive-3D.html') }}). Each eye gets a separate 1080p view at 48 frames per second. You can slow the shot down, watch with red and cyan glasses or save the side-by-side video.</p>
+  {% endif %}
+ </details>
+</section>
+<noscript><p>The plates, comparisons and notes can be read here. To play the film separately, open {% if screening %}<a href="Previews/Sutro-Baths-Screening.mp4">the screening copy</a>{% else %}<a href="{{ movie }}">the 4K MP4</a>{% endif %}. The map, archive search and controls need JavaScript.</p></noscript>
+<section id="prints" aria-labelledby="still-title">
+ <div class="sectionhead">
+  <div><span class="upper">From the film</span><h2 id="still-title">Twelve stills</h2></div>
+  <p>A shorter exposure freezes individual drops of spray and sharpens the fine ironwork. Open a still to zoom in or jump to that moment in the film.</p>
+ </div>
+ <div class="prints">
+ {% for s in prints %}
+ <figure><button type="button" data-still="{{ loop.index0 }}" aria-label="Enlarge {{ s.title }}">
+  <img class="st" width="1600" height="900" alt="{{ s.alt }}" src="{{ s.src }}" loading="{{ 'eager' if loop.first else 'lazy' }}">
+  <span class="cap"><span class="num">{{ s.num }}</span><span class="tit">{{ s.title }}</span><span class="tc">{{ s.time }}</span></span>
+ </button></figure>
+ {% endfor %}
+ </div>
+</section>
+{% include "coast.html" %}
+<section id="then" aria-labelledby="twin">
+ <div class="sectionhead">
+  <div><span class="upper">Golden Gate National Recreation Area</span><h2 id="twin">Four archive views</h2></div>
+  <p>The columns, roof arches and deck corners helped locate four still cameras in the model. Each pairing shows a cropped photograph from the Park Archives and a new Blender render.</p>
+ </div>
+ <div id="modes">
+  <div class="switches" aria-label="Photographic views">{% for p in photos %}<button data-pair="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ p.name }}</button>{% endfor %}</div>
+  <label class="overlayopt"><input type="checkbox" id="wipe-mode"><span>Drag to compare</span></label>
+ </div>
+ <div class="studies">
+ {% for p in photos %}
+ <article class="study" data-case="{{ loop.index0 }}" style="--aspect:{{ p.ar }};">
+  <div class="twos">
+   <div class="duo">
+    <div class="old"><img width="{{ p.w }}" height="{{ p.h }}" alt="{{ p.left }}" loading="lazy" src="{{p.old}}"></div>
+    <div class="new"><img width="{{ p.w }}" height="{{ p.h }}" alt="{{ p.right }}" loading="lazy" src="{{p.new}}"></div>
+    <div class="wipe"><input type="range" step=".1" min="0" max="100" value="50" aria-label="Reveal more of the archive photograph of {{ p.name }}"><span class="grab">↔</span></div>
+   </div>
+   <div class="comparison-labels"><span>Photograph &nbsp; / &nbsp; {{ p.date }}</span><span>Blender study &nbsp; / &nbsp; {{ p.num }}</span></div>
+  </div>
+  <div class="reading"><div><h3>{{ p.tag }}</h3><p class="credit">{{p.who}} &nbsp;·&nbsp; {{ ref(p.id,p.where) }}</p></div><div><p>{{ p.desc }}</p><p class="other">{{ ref(p.ref,p.link) }}</p></div></div>
+ </article>
+ {% endfor %}
+ </div>
+</section>
+<section id="archive" aria-labelledby="archive-head">
+ <div class="sectionhead">
+  <div><span class="upper">Seven collections</span><h2 id="archive-head">The reference index</h2></div>
+  <p>{{ numref }} records cover the building, its visitors and the site over time. The index includes different prints of the same photograph, stereo cards, printed material and later views. Select a title to open the source record or image.</p>
+ </div>
+ <div class="album-row">
+  <a class="album" href="Sutro-Baths-photographs.pdf" target="_blank" rel="noopener"><span class="album-art" aria-hidden="true"><img src="{{ photos[0].old }}" alt="" loading="lazy"><img src="{{ photos[0].new }}" alt="" loading="lazy"></span><span class="album-title"><span class="upper">Photograph album &nbsp; / &nbsp; 50 pages</span><span>The photographs behind the film</span></span><span class="open-album">Open PDF &nbsp; · &nbsp; {{ file_size('Sutro-Baths-photographs.pdf') }} &nbsp; ↗</span></a>
+  <p>See all 70 scans from the Park Service gallery with the four Blender studies. The N numbers in the album correspond to the index below.</p>
+ </div>
+ {% if file_size('Sutro-Baths-stereoscope.html') %}
+ <div class="album-row" id="stereo">
+  <a class="album" href="Sutro-Baths-stereoscope.html" target="_blank" rel="noopener"><span class="album-art" aria-hidden="true"><img src="{{ optical('P38') }}" alt="" loading="lazy"><img src="{{ optical('F727') }}" alt="" loading="lazy"></span><span class="album-title"><span class="upper">Stereoscope &nbsp; / &nbsp; 21 views</span><span>The baths in three dimensions</span></span><span class="open-album">Open viewer &nbsp; · &nbsp; {{ file_size('Sutro-Baths-stereoscope.html') }} &nbsp; ↗</span></a>
+  <p>Move the lens through eight moments in the film. Switch to the historic cards to compare 13 pairs from the Library of Congress.{% if file_size('Sutro-Baths-Dive-3D.html') %} To see the water move in depth, <a href="Sutro-Baths-Dive-3D.html" target="_blank" rel="noopener">play the dive in 3D</a>.{% endif %}</p>
+ </div>
+ {% endif %}
+ <form id="filters" role="search">
+  <label class="field">Search the index<input id="term" placeholder="Try Wulzen, clock or 1897" maxlength="180" type="search" autocomplete="off" aria-controls="results"></label>
+  <label class="field">Collection<select id="org"><option value="">All collections</option><option>OpenSFHistory</option><option>National Park Service</option><option>Library of Congress</option><option>Cliff House Project</option><option>SF Memory</option><option>New York Public Library</option><option>Denver Public Library</option></select></label>
+  <label class="field">Subject<select id="topic"><option value="">All subjects</option>{% for k,t in cat.items() %}<option value="{{ k }}">{{ t }}</option>{% endfor %}</select></label>
+  <label class="field">Period<select id="period"><option value="">All dates</option>{% for t in ['Before 1896','1896–1910','1911–36','1937–65','1966 and after','Undated'] %}<option>{{ t }}</option>{% endfor %}</select></label>
+ </form>
+ <div class="controlrow"><label class="chosenOnly"><input type="checkbox" id="priority"><span>Show the {{ numhot }} key records only</span></label><span id="count" role="status" aria-live="polite"></span><span class="space"></span><label class="sorting">Sort by <select id="order" form="filters" aria-label="Sort the records"><option value="key">Key views first</option><option value="dates">Earliest year</option><option value="recent">Latest year</option><option value="code">Index number</option></select></label><button id="clear">Reset filters</button></div>
+ <div class="tabwrap">
+ <table><thead><tr><th>Index</th><th>Subject</th><th>Archive date</th><th>Collection and record</th></tr></thead><tbody id="results"></tbody></table>
+ <p id="noitems" hidden>No matching record. Try a broader date range or clear the search.</p>
+ </div>
+ <div class="pager"><button id="csv" title="Download the index with source links">Save index as CSV ↓</button><span class="space"></span><button id="rback" aria-label="Previous results">← <span>Previous</span></button><span id="pagen"></span><button id="rnext" aria-label="Next results"><span>Next</span> →</button></div>
+ <p class="smallprint">Captions and index letters are specific to this guide. Dates and credits come from scans and catalog records. Where the two disagree, the album discusses the evidence. For example, N46 reads 1903 in print and 1908 in the catalog. Date ranges are grouped by their first year. The Cliff House Project links open individual images. Use Gallery notes for their context. A few of these scans are very large. The S numbers link to SFMemory.org. Look for early postcards from Greg Gaar’s collection and portraits from Samuel M. Crow’s series of glass negatives.</p>
+</section>
+<section id="credits" aria-labelledby="credit-title">
+ <div class="sectionhead">
+  <div><span class="upper">Evidence and interpretation</span><h2 id="credit-title">Rebuilding the hall</h2></div>
+  <p>The film imagines a busy afternoon around 1900. The clock, the slides and the platform did not have the same arrangement in every photograph. The model combines details from several views.</p>
+ </div>
+ <div class="chaptext">
+ <article><h3>The pools</h3><p>The {{ ref('PLAN','National Park Service report') }} gives the L-shaped pool a length of 275 feet and describes five smaller saltwater tanks, each 28 by 75 feet. The model uses those figures as a starting point, with a sixth small space for the freshwater plunge. Rail width, deck height and the spacing of the bays are estimates.</p>
+ <p>The {{ ref('LIST','equipment list') }} and the {{ ref('ENG','1896 engineering account') }} agree on seven slides but give different counts for the springboards. The film uses the earlier account’s nine. The account also describes a steady flow of water down each brass slide. Look for a streak of reflected light along the wet metal as the camera glides past.</p></article>
+ <article><h3>Light on moving water</h3><p>In the photographs the brightest wall is the bank of western windows. In the film, warm sun falls through the overhead grid while the glass wall fills the water with cooler reflections. The colors of the painted iron, timber, glazing and water are artistic choices.</p>
+ <p>Find the yellow hat at the bottom of {{ ref('S08','one postcard') }} and again on {{ ref('S09','a second printing of the same view') }}. The spectators line up perfectly. The water changes from a dark green to a bright turquoise.</p>
+ <p>The recent <em>Avatar</em> films, <em>The Way of Water</em> and <em>Fire and Ash</em>, inspired the attention to light, scale and the passage between air and water. The camera movement, characters and scenes were created for this reconstruction.</p></article>
+ <article><h3>Bathers in motion</h3><p>Two 1897 Edison films show the slides and their crowds. See {{ ref('E1','Sutro Baths, No. 1') }} and {{ ref('E2','No. 2') }} at the Library of Congress. Watch how quickly a slide carries a rider beyond the end of the trough. The swimmer who comes toward the lens uses an overarm stroke with a scissors kick, based on a {{ ref('SWIM','19th-century swimming technique') }}.</p>
+ <p>The scene includes 612 fictional adult visitors. Of these, 388 have individual performances. The 224 spectators in the upper seats share 60 animation sequences.</p></article>
+ <article><h3>Who could swim</h3><p>The photographs show a crowded public attraction, but access was unequal. In July 1897 staff denied John Harris, a Black San Franciscan, access to the pools on two visits. He sued and won. The {{ ref('HARRIS','Park Service account of Harris’s case') }} describes the discrimination and the verdict.</p>
+ <p>The {{ ref('NPS','Park Service history') }} also traces the building’s later years. Images of the skating rink, the 1966 fire and the ruins are included in the index to distinguish those changes from the earlier swimming hall.</p></article>
+ </div>
+ {% include "plain_sight.html" %}
+ <details class="fold"><summary>How the hall changed</summary><div class="col2">
+ <div><h3>Dating a photograph</h3><p>Follow the clock. In his {{ ref('HALLDATES','chronology of the pools') }}, historian John Martini places it in the wall recess around 1899 and back on the balcony in early 1900. You can see the second position in {{ ref('N42','Wulzen’s April photograph') }}. The clock in the film occupies the recess, following the {{ ref('N53','undated gallery photograph') }}.</p>
+ <p>Look at the {{ ref('M01','southward view of the May Day crowd in 1897') }} and then the {{ ref('N42','hall in 1900') }}. The decking changed too. The baths staff covered part or all of two small tanks at different times. The reconstruction keeps all five smaller saltwater pools open for swimming and provides a broad platform at their south end. This layout lets the camera show the slides in use together.</p></div>
+ <div><h3>Reading the roof</h3><p>Compare the {{ ref('CONST','construction photographs') }} of the exposed ironwork with {{ ref('BLUE','photographs of the library blueprints') }}. Some drawings show proposals or later work. In the film, the repeated iron ribs follow the silhouette in the early views of the finished hall.</p>
+ <p>The {{ ref('KOCH','souvenir booklet') }} from the Glenn D. Koch collection includes the empty seating tiers, promenade, laundry and boiler room. The {{ ref('CLIFF','interior gallery') }} brings in the crowd, with early competitions, bathers posing by the rings and later views of the changing floor.</p></div>
+ </div></details>
+ <details class="fold"><summary>Inside the Blender project</summary><div class="col2">
+ <div><h3>Open the scene</h3><p>Open <a href="Sutro-Baths.blend" download>Sutro-Baths.blend</a> ({{ file_size('Sutro-Baths.blend') }}) in Blender 4.5 LTS. Use the Scene menu to choose the continuous camera or one of the four archive studies. The studies share the architecture and cast. Their camera positions are estimates. In some views the near clipping plane omits the closest gallery.</p><p>The camera view begins at frame 1. Press Numpad 0 to return to it. Solid shading shows opaque water. Use Cycles for refraction and haze. For a quick test, set the resolution to 25% and the sample count to 16. The full scene needs substantial memory.</p>
+ {% if file_size('Sutro-Baths-finishing.zip') %}
+ <h3>After rendering</h3><p>The <a href="Sutro-Baths-finishing.zip" download>finishing files</a> ({{ file_size('Sutro-Baths-finishing.zip') }} ZIP) include the picture tools, 24-bit mix, music, pool sounds and captions. The example shows frame 526 as the camera rises through the water. Open the README to compare wet and dry glass.</p>
+ {% endif %}</div>
+ <div><h3>Motion and sound</h3><p>The action runs from frame 1 through 1440. The water combines a moving mesh with local particle simulations for the largest splashes. The waves, spray, surfaces and supporting image maps are packed into the project. Moving a bather independently can put the water out of time.</p><p>The Video Sequencer carries water and room sound on channel 1 and music on channel 2. They start together on frame 1. Render output is a numbered OpenEXR sequence. The film adds color grading and optical effects, including the thin layer of water that drains from the camera housing as it surfaces.</p></div>
+ </div></details>
+ <details class="fold"><summary>Photography, materials and music credits</summary>
+ <div class="col2">
+ <div><h3>Historical material</h3><p>Archive comparisons use four public domain images from the {{ ref('PHOTOS','Golden Gate National Recreation Area, Park Archives') }}. The scans are cropped to compare framing. The model views were rendered separately in Blender. Neither the archival stills nor the Edison films appear in the animation.</p>
+ <p>The index also draws on the Western Neighborhoods Project’s {{ ref('OPEN','OpenSFHistory collection') }} and {{ ref('CLIFF','Cliff House Project') }}, and on Prints and Photographs at the Library of Congress. Follow individual records for the original titles, dates, photographers and rights information.</p>
+ <h3>The score</h3>
+ <p><em>An Afternoon at Sutro Baths</em> is an original 20-bar score for harp, strings, winds, brass and percussion. It uses the {{ ref('SAMPLES','Versilian Studios Chamber Orchestra 2 Community Edition') }} {{ ref('ORCHESTRA','instrument samples') }}. The music thins out as the camera submerges.</p>
+ <p>The hall mix draws on {{ ref('HALL','stephan’s pool recording') }}, splashes by {{ ref('WATER','rubberduck') }}, {{ ref('PELUDO','Peludo') }} and {{ ref('THIMRAS','Thimras') }}, and {{ ref('FOOT','SpritePilot’s movement sounds') }}. These recordings were layered with synthesized bubbles, running water, impacts and reflections that follow the position of the camera.</p></div>
+ <div><h3>Figures and finishes</h3><p>Custom bodies, hair and period wardrobe were built using {{ ref('HUMAN','MakeHuman') }} and its {{ ref('HUMANPACK','CC0 base mesh and system assets') }}.</p>
+ <p>The gentleman at the clock wears {{ ref('SPECS','oval wire spectacles') }}. A visitor nearby wears a {{ ref('HAT','straw and silk hat') }}. Both designs draw on museum examples. The hat and the spectacles in the film were made for these fictional visitors.</p>
+ <p>Farther along the pool, look for the gathered bathing cap with a small blue and white rosette. Costume references include the Met’s {{ ref('BATHING','wool bathing suit from 1895–1900') }} and Claudia B. Kidwell’s {{ ref('CAP','illustrated history of women’s bathing costumes') }}.</p>
+ <p>The hall and coastal projects use these {{ ref('POLY','Poly Haven materials, skies and scanned models') }} alongside original geometry and surface detail.</p>
+ <ul class="assets">{% for t in textures %}<li><a href="{{ t.src }}" target="_blank" rel="noopener noreferrer">{{t.name}}</a><span>{{t.who}}</span></li>{% endfor %}</ul>
+ <h3>Lettering</h3><p>The guide and the signs in the scene use {{ ref('LIBRE','Libre Baskerville') }}, {{ ref('OSWALD','Oswald') }} and {{ ref('BEVAN','Bevan') }}. The fonts are distributed under the SIL Open Font License.</p></div></div>
+ </details>
+ <details class="fold"><summary>The adapted brief</summary><div class="prompt">{% for p in rawprompt %}{% if p.startswith("## ") %}<h3>{{ p[3:] }}</h3>{% else %}<p>{{p}}</p>{% endif %}{% endfor %}<div class="save-brief"><a href="Sutro-Baths-prompt.md" download>Save the adapted prompt ↓</a></div></div></details>
+</section>
+</main>
+<footer><span class="footer-sigil">{{logo}}</span><span class="footerword">Sutro Baths</span><span class="spacer"></span><a href="#top">Back to the film ↑</a></footer>
+</div>
+<dialog id="lightbox" aria-labelledby="large-title">
+ <div class="modal">
+  <div class="modal-top"><span id="large-n" class="upper"></span><h2 id="large-title"></h2><button aria-label="Close enlarged view" id="close">Close &nbsp; ×</button></div>
+  <div class="photo"><button id="swipel" aria-label="Previous still">‹</button><img id="large" alt=""><button id="swiper" aria-label="Next still">›</button></div>
+  <div class="modal-foot"><p id="large-caption"></p><a id="large-dl" download>Save still ↓</a><button id="large-film">Go to film</button></div>
+ </div>
+</dialog>
+<script>
+const data = {{ js(table) }};
+const viewList = {{ js(nav) }};
+const path = {{ js(path) }};
+const pictures = [{% for p in prints %}{i:{{loop.index0}},name:{{js(p.title)}},mark:{{p.frame}},alt:{{js(p.alt)}},time:{{js(p.time)}},url:{{js(p.path)}}}{{ ',' if not loop.last }}{% endfor %}];
+const startImage = {{ js(opening) }};
+const isProof = {{ js(preview) }};
+{% include 'screen.js' %}
+{% include 'coast.js' %}
+{% include 'retakes.js' %}
+</script>
+</body>
+</html>

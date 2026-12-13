@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+key=${1:-reel}
+log=wake79/"$key"-volume.txt
+sha256sum wake79/{collision.py,measure79.npz} impact/surface/guarded.so whitecap/tank.py hydro.py >wake79/"$key"-input.sha256
+if ! nice -n 15 venv/bin/python -u wake79/collision.py "$key" 1.5 >"$log" 2>&1;then tail -10 "$log";exit 4;fi
+sha256sum --check wake79/"$key"-input.sha256
+ls data/"$key"_north/{0721,0727,0730,0736,0743,0773}.v
+tail -4 "$log"

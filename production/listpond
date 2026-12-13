@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+sha256sum paddling.py paddling/field.npz undertow.py aeration/{__init__.py,transport.py,pack.py,oldgas.npz} aeration/pond/packed/{schedule.json,*.exr} aeration/pond/counts.json data/pearl_dive/domain.json cypress/source.npz >logs/pond-inputs.sha256
+sha256sum -c logs/pond-inputs.sha256 |tail -4

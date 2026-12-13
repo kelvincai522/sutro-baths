@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+(
+flock 9
+sha256sum --check --quiet logs/pond.sha256
+sha256sum -c logs/pond-scene.sha256 >logs/basis-alder.txt
+sha256sum -c logs/alder-inputs.sha256 >>logs/basis-alder.txt
+sha256sum -c --quiet salute/banks/drift/bake.sha256
+venv/bin/python make_alder.py
+if ! [ -s scene/ALDER.blend ];then
+ nice -n 14 ./bl alder
+ cp logs/alder.log logs/alder-dev.txt
+fi
+sha256sum scene/ALDER.blend >logs/alder.sha256
+nice -n 13 ./bl alder check mixdown
+venv/bin/python audiocheck.py rushing/cache/copper-sound |tee logs/alder-hear.txt
+cp logs/alder.log logs/alder-proof.txt
+sha256sum --check --quiet logs/alder-inputs.sha256
+sha256sum alder.py make_alder.py logs/pond-scene.sha256 logs/alder-inputs.sha256 logs/pond.sha256 rushing/cache/copper-sound/*.wav >logs/alder-scene.sha256
+) 9>hazel-ginkgo-serial.lock

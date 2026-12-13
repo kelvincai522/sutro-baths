@@ -1,0 +1,8 @@
+#!/bin/bash
+set -e
+export OPENBLAS_NUM_THREADS=1
+for i in "$@"
+do
+  venv/bin/python hydro.py --name "$i" --dest detail --dx .0146 --sub 29 --it 22 --alpha .983 --omega 1.842 --npc 4 --save > logs/fluid-"$i".log 2>&1
+  tail -3 logs/fluid-"$i".log
+done

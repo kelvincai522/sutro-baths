@@ -1,0 +1,30 @@
+from pathlib import Path
+w=Path(__file__).resolve().parent
+root=w.parent
+s=(w/'boil.py').read_text()
+s=s.replace('from outcrop import *','from outcrop import *\nimport windglass')
+s=s.replace(' wind=flow(.356,-.198,-2567,428)',' flowmap=windglass.Wind(t,v,sec)\n wind=flowmap.slip(flow(.271,-.141,-2567,428))')
+s=s.replace(' opacity=calc(t,\'MULTIPLY\',opacity,loss,x=1173,y=2402)',''' opacity=flowmap.ribbons(opacity,shore,live,gnaw)
+ opacity=calc(t,'MULTIPLY',opacity,loss,x=1173,y=2402)''')
+s=s.replace(' base1=blend(t,.161,.324,far',' base1=blend(t,.123,.324,far')
+s=s.replace(' a1=bump(t,amount,.01673,.926',' a1=bump(t,amount,.01326,.896')
+s=s.replace(' p0=bsdf(t,color,roughness,normal=normal',' normal=flowmap.waves(normal,d,opacity,cove,shore)\n p0=bsdf(t,color,roughness,normal=normal')
+s=s.replace('(.0051,.0196,.0249),(.0274,.081,.073)','(.0042,.0171,.0199),(.0211,.069,.061)')
+s=s.replace(' border=smooth(t,f0,.217,.894,.016,.516',' border=smooth(t,f0,.294,.872,.007,.484')
+s=s.replace(' f=smooth(t,f0,.332,.883,0.,1.,491,1501)',' f=smooth(t,f0,.334,.831,0.,1.,491,1501)')
+s=s.replace(' clear=calc(t,',' clear=calc(t,')
+(w/'harbour.py').write_text(s)
+s=(root/'shoretest.py').read_text()
+s=s.replace(' import boil\n',' import harbour as boil\n')
+s=s.replace('if "cliffs" in args:stacks()', '''if "cliffs" in args:stacks()
+if 'whole' in args:
+ import breccia
+ print('Repaired the scans',breccia.apply(sc),flush=True)
+cam.data.dof.aperture_fstop=float(get('stops',6.73))
+sc.cycles.filter_width=float(get('aperture',1.293))
+sc.render.motion_blur_shutter=float(get('duration',.247))
+''')
+(root/'windtest.py').write_text(s)
+s=(root/'coastlook').read_text().replace('./bl shoretest','./bl windtest').replace('logs/shoretest.log','logs/windtest.log').replace('haze .000936 ||','haze .000936 "${@:7}" ||')
+(root/'windlook').write_text(s)
+(root/'windlook').chmod(0o700)

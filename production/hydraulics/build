@@ -1,0 +1,4 @@
+#!/bin/bash
+set -e
+cd "$(dirname "$0")"
+nice -n 14 g++ -std=c++17 -O3 -march=native -ffp-contract=fast -fopenmp-simd -fno-math-errno -mtune=native -mprefer-vector-width=512 -fno-trapping-math -Wall flow.cpp -o flow

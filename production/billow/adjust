@@ -1,0 +1,5 @@
+#!/bin/bash
+set -euo pipefail
+venv/bin/python billow/revise.py
+./billow/examine check|grep -E 'Touch|Minimum|Error|Seat|Read True|delta'|head -10
+venv/bin/python billow/slidecheck.py|tail -1

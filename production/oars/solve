@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+export PYTHONPATH=. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+for k in "$@";do
+ if ! test -s "oars/flick$k.sha256";then
+  ./oars/swim "$k" flick regular
+ else
+  sha256sum --check "oars/flick$k.sha256" >/dev/null
+ fi
+ log="oars/flick$k-skin.log"
+ nice -n 14 flock crest-only.lock venv/bin/python -u oars/spray.py "flick$k" stroke >"$log" 2>&1 || { tail -10 "$log";exit 3; }
+ tail -2 "$log"
+done

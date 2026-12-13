@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+src=$1;shift;bank=$1;shift
+mkdir -p whitecap/banks/"$bank"
+log=whitecap/banks/"$bank"/pressure.txt
+sha256sum whitecap/{pack,tank,wetarm}.py whitecap/{level,measure}{252,225,242}.npz inlet/{jets,threads,whitecaps}.py >whitecap/banks/"$bank"/inputs.sha256
+if ! nice -n 15 venv/bin/python -u whitecap/pack.py "$src" "$bank" "$@" >> "$log" 2>&1;then tail -12 "$log"; exit 4; fi
+tail -6 "$log"
+sha256sum --check whitecap/banks/"$bank"/inputs.sha256 >/dev/null
+if [ -s whitecap/banks/"$bank"/report.json ];then
+ sha256sum whitecap/banks/"$bank"/{*.npz,report.json,bow*/*exr,bow*/event.json} >whitecap/banks/"$bank"/bake.sha256
+fi

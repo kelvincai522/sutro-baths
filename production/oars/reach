@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+src=$1;shift;bank=$1;shift
+mkdir -p oars/banks/"$bank"
+log=oars/banks/"$bank"/pressure.txt
+sha256sum oars/{pack,tank,wetarm}.py oars/{level,measure}{288,293,294}.npz inlet/{jets,threads,whitecaps}.py >oars/banks/"$bank"/inputs.sha256
+if ! nice -n 15 venv/bin/python -u oars/pack.py "$src" "$bank" "$@" >> "$log" 2>&1;then tail -12 "$log"; exit 4; fi
+tail -6 "$log"
+sha256sum --check oars/banks/"$bank"/inputs.sha256 >/dev/null
+if [ -s oars/banks/"$bank"/report.json ];then
+ sha256sum oars/banks/"$bank"/{*.npz,report.json,bow*/*exr,bow*/event.json} >oars/banks/"$bank"/bake.sha256
+fi

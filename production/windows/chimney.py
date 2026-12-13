@@ -1,0 +1,52 @@
+"""Faint warm exhaust from two stacks curling in the onshore breeze."""
+from outcrop import *
+from boil import seconds
+def stack(j,x,y,h,r,dense=.088):
+ m,t=mat('Steam • turbulent plume %d'%(j+1),'#777871')
+ v,n=geom(t)
+ time=seconds(t,-3721,-257)
+ point=vec(t,'SUBTRACT',v,(x,y,h),-3124,537)
+ rx,ry,z=split(t,point,-2713,938)
+ height=calc(t,'MAXIMUM',z,0.,x=-2459,y=887)
+ # The stack gases initially clear the lip nearly straight up, then bend.
+ bend=calc(t,'POWER',height,1.616,x=-2184,y=1216)
+ wind=vec(t,'SCALE',(.317,.099,0.),bend,-1956,1272)
+ centre=vec(t,'SUBTRACT',point,wind,-1660,1284)
+ disk=vec(t,'MULTIPLY',centre,(.641,1.,0.),-1294,1444)
+ radius=calc(t,'MULTIPLY_ADD',height,.252,r,x=-1924,y=823)
+ adv=vec(t,'SCALE',(2.915,1.02,2.784),time,-3092,-61)
+ drift=vec(t,'SUBTRACT',v,adv,-2631,96)
+ a=calc(t,'MULTIPLY',time,.323,x=-2866,y=-652)
+ macro=noise(t,drift,.347,4.632,.577,-2357,131,a)
+ swirl=noise(t,drift,1.28,3.121,.613,-2335,-467,a)
+ raw=vec(t,'SUBTRACT',macro.outputs['Color'],(.5,.5,.5),-2068,457)
+ plume=vec(t,'SCALE',raw,radius,-1668,467)
+ contour=vec(t,'SCALE',plume,1.975,-1357,735)
+ warped=vec(t,'ADD',disk,contour,-1034,1309)
+ length=node(t,'ShaderNodeVectorMath',-777,1403,operation='LENGTH')
+ connect(t,length,'Vector',warped)
+ frac=calc(t,'DIVIDE',length.outputs[1],radius,x=-506,y=1311)
+ soft=smooth(t,frac,.122,1.435,1.,0.,-269,1261)
+ outer=smooth(t,height,4.21,16.853,1.,0.,-367,793)
+ base=smooth(t,height,.023,.171,.0,1.,-1193,322)
+ upper=calc(t,'MULTIPLY',outer,base,x=-61,y=791)
+ close=calc(t,'MULTIPLY',soft,upper,x=223,y=1177)
+ billow=calc(t,'MULTIPLY_ADD',swirl,.634,macro,x=-1409,y=-219)
+ bright=smooth(t,billow,.457,1.19,.075,2.176,-918,-195)
+ thickness=calc(t,'MULTIPLY',bright,dense,x=-285,y=82)
+ falloff=calc(t,'MULTIPLY',radius,radius,x=-467,y=412)
+ air=calc(t,'DIVIDE',thickness,falloff,x=91,y=227)
+ fog=calc(t,'MULTIPLY',air,close,x=529,y=716)
+ s=node(t,'ShaderNodeVolumePrincipled',925,826)
+ connect(t,s,'Color',(.529,.522,.491) if j==0 else (.761,.758,.732))
+ connect(t,s,'Density',fog)
+ connect(t,s,'Anisotropy',.172)
+ finish(t,None,s,1345,796)
+ b=B('Two flues • '+('exhaust' if not j else 'vapour'),'06   Ends and side buildings')
+ b.span((x-7.1,y-6.51,h-.08),(x+44.417,y+22.161,h+17.402),m)
+ z=b.finish()
+ # The visible quantity comes from the local volumetric shader.
+ z.visible_glossy=False;z.visible_diffuse=False
+def build(mult=1.):
+ for j,(x,y,h,r,dense) in enumerate([(32.919,67.92,28.45,.855,.153),(20.58,66.21,29.95,.621,.074)]):
+  stack(j,x,y,h,r,dense*mult)

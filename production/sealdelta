@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+(
+flock 9
+if ! [ -s scene/DELTA.blend ];then
+ sha256sum -c logs/tower.sha256
+ sha256sum -c logs/tower-scene.sha256 >logs/basis-delta.txt
+ for h in logs/delta-inputs.sha256 oars/banks/rowlock/{inputs,bake}.sha256 impact/air-inputs.sha256 whitecap/banks/chalk/{inputs,bake}.sha256 footfall/glaze-pressure.sha256 wake79/{reel-input,froth79-pressure}.sha256;do
+  sha256sum -c "$h" >>logs/basis-delta.txt
+ done
+ venv/bin/python make_delta.py
+ if [[ "${1:-}" = "trial" ]];then
+  nice -n 14 ./bl delta trial
+  cp logs/delta.log logs/delta-trial.txt
+  exit 0
+ fi
+ nice -n 13 ./bl delta
+ cp logs/delta.log logs/delta-dev.txt
+fi
+sha256sum scene/DELTA.blend >logs/delta.sha256
+nice -n 13 ./bl delta check mixdown
+venv/bin/python audiocheck.py rushing/cache/copper-sound |tee logs/delta-hear.txt
+cp logs/delta.log logs/delta-proof.txt
+sha256sum delta.py make_delta.py wetcollar.py stepaway.py boardwatch.py spraylock.py frontwatch.py cling.py oars/native.py uncoil.py billow/{__init__,surge}.py shorecrowd.py seambend.py mooring.py forelock.py whitecap/native.py footfall/rebound.py wake79/rebound.py oars/banks/rowlock/{inputs,bake}.sha256 impact/air-inputs.sha256 whitecap/banks/chalk/{inputs,bake}.sha256 footfall/glaze-pressure.sha256 wake79/{reel-input,froth79-pressure}.sha256 logs/delta-inputs.sha256 rushing/cache/copper-sound/*.wav >logs/delta-scene.sha256
+) 9>hazel-ginkgo-serial.lock

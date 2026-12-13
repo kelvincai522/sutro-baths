@@ -1,0 +1,6 @@
+#!/bin/bash
+set -e
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+file="oars/$1-verify.txt"
+nice -n 15 flock oars.lock venv/bin/python smallstudy 6.7 ./bin/blender -t 3 -b --factory-startup --python-exit-code 1 -P oars/verify.py -- "$1" >"$file" 2>&1 || { tail -13 "$file";exit 3; }
+tail -6 "$file"

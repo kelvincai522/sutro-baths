@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eo pipefail
+nice -n12 ./bl glint
+cp logs/glint.log logs/glint-dev.txt
+sha256sum scene/GLINT.blend >logs/glint.sha256
+nice -n12 ./bl glint check
+cp logs/glint.log logs/glint-proof.txt
+python3 routeglint.py >logs/sched-glint

@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+p=hydraulics/cache/$1
+mkdir -p "$p"
+nice -n 15 ./hydraulics/simulate "$1" live "${2:-full}" >"$p/whole.log"
+tail -2 "$p/whole.log"
+nice -n 15 venv/bin/python hydraulics/nappe.py "$1" >"$p/book.log"
+tail -4 "$p/book.log"
+nice -n 15 venv/bin/python hydraulics/contacts.py "$1" 1.08 >"$p/sound.log"
+tail -5 "$p/sound.log"
+./hydraulics/proof "$1"
+sha256sum "$p"/*.npz "$p"/sound/*.wav "$p"/packed/*.{exr,npz} > "$p"/signature.sha256

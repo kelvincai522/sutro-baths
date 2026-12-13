@@ -1,0 +1,5 @@
+#!/bin/bash
+set -e
+cd windows/strand
+g++ -fopenmp -ffast-math -fno-math-errno -O3 -march=native -shared -fPIC -fno-semantic-interposition tumbler.cpp -o tumble.so
+mv tumble.so tumbler.so

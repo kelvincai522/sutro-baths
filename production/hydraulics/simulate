@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"/..
+export NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+label=${1:-worn}
+mode=${2:-live}
+case "${3:-full}" in
+ low) n=646;m=76;t=136;;
+ full) n=1072;m=118;t=208;;
+ fine) n=1520;m=168;t=312;;
+esac
+p=hydraulics/cache/$label
+mkdir -p "$p"
+if [ "$mode" = live ];then
+ if [ ! -e "$p/contact79.npz" ];then cp hazel/rider/{contact79,underside}.npz "$p";fi
+ nice -n 14 venv/bin/python hydraulics/lid.py "$label" --folder "$p" --n "$n" --m "$m" --aa 3 | tee "$p/track.log"
+else
+ nice -n 14 venv/bin/python hydraulics/fields.py "$label" "$n" "$m"
+fi
+cd "$p"
+printf '%d\n' "$t" >steps.txt
+printf '656 778 4 8\n' > span.txt
+nice -n 14 ../../flow "$t" 575 778 656 .00128 5.86 .0217 136 > water.log
+tail -2 water.log

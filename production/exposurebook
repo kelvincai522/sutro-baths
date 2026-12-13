@@ -1,0 +1,20 @@
+#!/bin/bash
+# Render the twelve stills with the final performance and a short shutter.
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=10
+frames=50,166,414,456,487,556,592,727,824,965,1134,1440
+sha256sum -c logs/alder.sha256
+sha256sum --quiet -c logs/alder-scene.sha256
+nice -n 14 ./render WavePrint file scene/ALDER.blend fr "$frames" s 204 ad .0176 lo 27 shutter .0183
+venv/bin/python - <<'PY'
+from pathlib import Path
+import OpenEXR,numpy as np
+for frame in [50,166,414,456,487,556,592,727,824,965,1134,1440]:
+ p=Path('frames/WavePrint')/f'{frame:04d}.exr'
+ with OpenEXR.File(str(p)) as f:
+  k=f.header()
+  assert Path(k['File']).name=='ALDER.blend' and int(k['Frame'])==frame and int(k['cycles.ViewLayer.samples'])==204
+  img=f.channels()['RGB'].pixels
+  assert img.shape==(2160,3840,3) and np.isfinite(img).all()
+print('Twelve full-resolution stills, individually exposed.')
+PY

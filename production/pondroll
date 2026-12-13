@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=12
+sha256sum -c logs/pond.sha256
+sha256sum -c logs/pond-scene.sha256 >logs/pond-materials.txt
+grep -q 'Checked 3173 objects' logs/pond-proof.txt
+grep -q '"Pond",433,504' edit/exposures.json
+exec ./render Pond file scene/POND.blend start 433 end 504 s 88 ad .036 lo 11

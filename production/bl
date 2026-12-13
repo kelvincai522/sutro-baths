@@ -1,0 +1,8 @@
+#!/bin/bash
+export OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=12
+script=$1
+shift
+./bin/blender -t 16 -b --factory-startup --python-exit-code 1 -P "$script.py" -- "$@" > "logs/$script.log" 2>&1
+ret=$?; tail -14 "logs/$script.log"
+exit "$ret"

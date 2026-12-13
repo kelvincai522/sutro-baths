@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=12
+key="$(printf "%s-" "$@")"
+key="part-${key%-}"
+sha256sum -c logs/delta.sha256
+sha256sum -c logs/delta-scene.sha256 >"logs/delta-$key-materials.txt"
+grep -q 'Checked 3173 objects' logs/delta-proof.txt
+list=$(venv/bin/python season.py "$@")
+export LOAD_LANE="Delta-$key"
+log="logs/run-$LOAD_LANE.log"
+printf "PROCESS %s  %s\n" "$(date -u)" "$list" >>"$log"
+./bin/blender -t 16 -b --factory-startup --python-exit-code 1 -P takefilm.py -- name Delta file scene/DELTA.blend fr "$list" s 88 lo 9 ad .041 2>&1|grep --line-buffered -vE '^(Fra:|Saved: |Time: |\s*$)' >>"$log" || { tail -15 "$log";exit 3; }
+tail -5 "$log"

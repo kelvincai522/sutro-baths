@@ -1,0 +1,12 @@
+#!/bin/bash
+cd "$(dirname "$0")"/..
+set -euo pipefail
+export NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+label="${1:?}"
+p=rushing/cache
+for run in 5 3;do
+ SUTRO_RUN=$run nice -n 16 venv/bin/python rushing/streams.py "$label" "${2:-}" >"$p/$label-$run.log"
+ tail -4 "$p/$label-$run.log"
+done
+nice -n 16 venv/bin/python rushing/track.py "$label" "${3:-1.186}" >"$p/$label-track.txt"
+tail -12 "$p/$label-track.txt"

@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1
+test -f digital/H/0526.json && test -f digital/water/0526.gbr
+log='logs/kit-delivery.txt'
+nice -n 17 venv/bin/python atelier/press.py |tee "$log"
+nice -n 16 venv/bin/python -u atelier/packagecheck.py |tee -a "$log"
+sha256sum --check logs/finishing.sha256
+cp atelier/Sutro-Baths-finishing.zip ../outputs/Sutro-Baths-finishing.zip
+cmp atelier/Sutro-Baths-finishing.zip ../outputs/Sutro-Baths-finishing.zip

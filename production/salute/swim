@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+k="$1"
+label="$2";mode="$3"
+log=salute/"$label$k".txt
+if ! nice -n 12 venv/bin/python salute/tank.py "$k" "$label" "$mode" >"$log" 2>&1;then
+ tail -16 "$log";exit 1
+fi
+head -2 "$log";tail -4 "$log"
+sha256sum "salute/measure$k.npz" salute/tank.py impact/surface/guarded.so hydro.py data/"$label$k"_stroke/{domain.json,*.v} > salute/"$label$k".sha256

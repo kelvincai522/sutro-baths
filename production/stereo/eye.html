@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Sutro Baths · The stereoscope</title>
+<meta name="description" content="Explore nine points of view at eight moments in the Blender film, and look at thirteen historic stereo photographs of Sutro Baths from the Library of Congress.">
+{{license}}
+<style>
+@font-face{font-family:Oswald;src:url('{{fonts.osw}}') format('woff2');font-weight:200 700;font-display:swap}
+@font-face{font-family:Baskerville;src:url('{{fonts.bask}}') format('woff2');font-weight:400 700;font-display:swap}
+{% include 'eye.css' %}
+</style>
+</head>
+<body>
+<div class="frame">
+<header>
+ <div class="signature">{{logo}}<div><h1>Sutro Baths</h1><p>The stereoscope</p></div></div>
+ <div class="tools"><button id="help" aria-haspopup="dialog" type="button">How to view</button><a href="{{guide}}">Film guide <span aria-hidden="true">↗</span></a></div>
+</header>
+<noscript>Enable JavaScript in a browser to use the stereoscope. Each image in this viewer is embedded in this file.</noscript>
+<main>
+ <div class="bar">
+  <div class="tabs" role="group" aria-label="Collection">
+   <button id="renders" type="button" aria-pressed="true">Film renders <span>08</span></button>
+   <button id="photos" type="button" aria-pressed="false">Stereo cards <span>13</span></button>
+  </div>
+  <div class="nav">
+  <button type="button" id="previous" title="Previous view (left arrow)" aria-label="Previous view"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M31 10H1M10 1L1 10L10 19"/></svg></button>
+  <span id="number" aria-live="polite">01 / 08</span>
+  <button type="button" id="next" title="Next view (right arrow)" aria-label="Next view"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10H31M22 1L31 10L22 19"/></svg></button>
+  </div>
+ </div>
+ <div class="viewer" id="viewer">
+  <div class="instrument">
+   <div class="glass" id="glass" aria-busy="true">
+    <canvas id="image" width="1920" height="1080" role="img" aria-label="The saltwater plunge"></canvas>
+    <div id="notice" role="status">Loading the view…</div>
+   </div>
+   <div id="console" class="console">
+    <div id="travel" class="travel">
+     <span class="cap" id="start">Left</span>
+     <div class="track"><input type="range" step="1" min="0" max="8" value="4" id="slider" aria-label="Camera position"></div>
+     <span class="cap" id="finish">Right</span>
+     <button id="centre" type="button" title="Return to the center view">Center</button>
+    </div>
+    <div id="eyes" class="eyes" hidden>
+     <button id="left" aria-pressed="true" type="button">Left lens</button>
+     <button id="right" aria-pressed="false" type="button">Right lens</button>
+    </div>
+    <div id="reversed" class="eyes" hidden>
+     <button id="swap" type="button" aria-pressed="false">Swap eyes</button>
+     <span class="order" id="order">Parallel</span>
+    </div>
+    <div id="creditcode" class="order" hidden></div>
+    <div class="exports">
+     <button id="save" type="button" title="Save the current image" aria-label="Save the current image">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1V16M6 10L12 16L18 10M2 16V22H22V16"/></svg>
+     </button>
+     <button id="large" type="button" title="Enlarge view (F)" aria-label="Enlarge view" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="corners" d="M2 9V2H9M15 2H22V9M22 15V22H15M9 22H2V15"/></svg>
+     </button>
+    </div>
+   </div>
+  </div>
+  <aside>
+   <div class="copy" aria-live="polite" aria-atomic="true">
+    <div id="date" class="cap">Blender <span>·</span> 00:02:01</div>
+    <h2 id="title">The saltwater plunge</h2>
+    <p id="story"></p>
+   </div>
+   <div class="choices">
+    <div role="group" class="modes" aria-label="How to view">
+     <button type="button" id="detail" data-mode="0" aria-pressed="true">Explore</button>
+     <button type="button" id="pair" data-mode="1" aria-pressed="false">Pair</button>
+     <button type="button" id="tint" data-mode="2" aria-pressed="false">Red / cyan</button>
+     <button type="button" id="whole" data-mode="3" aria-pressed="false" hidden>Card</button>
+    </div>
+    <p id="instruction">Drag the picture to change the camera position. You can also move the brass slider.</p>
+   </div>
+   <div class="credit"><span id="source"></span><a id="record" href="{{guide}}">Find this moment in the film ↗</a></div>
+   <button id="related" type="button">
+    <img id="target-thumb" alt="">
+    <span><span id="kind" class="cap">Related photograph</span><span id="target-name"></span></span>
+    <span aria-hidden="true" class="turn">→</span>
+   </button>
+  </aside>
+ </div>
+ <nav aria-label="Views" id="roll"></nav>
+ <footer>
+  <span>San Francisco <b>•</b> 1898–1908</span>
+  <span id="credit">An original Blender reconstruction</span>
+ </footer>
+</main>
+</div>
+<dialog id="instructions" aria-labelledby="howtitle">
+ <form method="dialog"><button autofocus>Close <span aria-hidden="true">×</span></button></form>
+ <p class="cap">Sutro Baths</p>
+ <h2 id="howtitle">How to view</h2>
+ <p>Two photographs taken a little distance apart can give a flat picture depth. Try the first view of the plunge. As you drag, watch the columns move against the windows behind them.</p>
+ <h3>With the naked eye</h3>
+ <p><strong>Explore</strong> moves between nine separately rendered camera positions. Each series freezes the action at one instant in the film. The center view matches the film lens. The spacing varies with the distance to the subject.</p>
+ <p>In <strong>Stereo cards</strong>, switch between the two actual photographs with the left and right lens buttons. <strong>Card</strong> shows a reduced copy of the entire scan, including its original borders and captions.</p>
+ <h3>With a viewer or glasses</h3>
+ <p><strong>Pair</strong> puts the left view on the left and the right view on the right. Use the width slider to fit your viewer or save the image as a PNG. Choose <strong>Swap eyes</strong> for a crossed pair.</p>
+ <p>For <strong>Red / cyan</strong>, use glasses with red on the left. Swap eyes if the red filter is on the right. These views use the brightness of each picture to render depth.</p>
+ <h3>Controls and sources</h3>
+ <p>Use the arrow keys for the previous or next subject. The comma and period keys step through the lens positions. Press F to enlarge a view and Escape to return. The down arrow icon saves the image on display.</p>
+ <p>The Prints and Photographs Division of the Library of Congress holds the thirteen original cards. Each card links to its record. Dates follow the catalog and can refer to publication or copyright. The paired views are cropped and aligned, and small differences in brightness are balanced. The full cards retain the original tones.</p>
+ <p>These views work offline. Place this file beside <a href="{{guide}}">the film guide</a> and its movie files to jump to the matching frame in the film. The gallery has links to the collections and asset credits.</p>
+</dialog>
+<script>
+'use strict';
+const items = {{info}};
+const assets = {{payload}};
+{% include 'eye.js' %}
+</script>
+</body>
+</html>

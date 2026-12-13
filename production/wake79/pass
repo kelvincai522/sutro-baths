@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3
+p="wake79/$1-field.log"
+nice -n 16 flock hands-only.lock venv/bin/python smallstudy 9.15 ./bin/blender -b -t 3 --factory-startup --python-exit-code 1 -P wake79/site.py -- "$@" >"$p" 2>&1 || { tail -13 "$p"|cut -c1-130; exit 3; }
+grep -E 'Measure|Study peak' "$p"|tail -6
