@@ -12,6 +12,15 @@ This repository contains the Blender scene builders, animation and simulation co
 
 These three SDR films use 3840 × 2160 Rec.709 pictures, stereo audio at 48 kHz and optional English descriptions of sounds. The films are original computer animation. They interpret views taken in different years.
 
+## Reusable Codex skills
+
+Use these skills in this checkout or copy either directory from [.agents/skills](.agents/skills) into another project's `.agents/skills/`. Each includes a workflow, troubleshooting notes and a standalone Python 3.10+ checker. The location film checker also requires ffmpeg and ffprobe.
+
+- [Blender MetaHuman](.agents/skills/blender-metahuman/SKILL.md) — Try “$blender-metahuman check the collar during this climbing shot and compare grip stability before and after retargeting.” Supply your own licensed character, rig and motion.
+- [Blender Location Film](.agents/skills/blender-location-film/SKILL.md) — Try “$blender-location-film reconstruct this railway station from the attached photos and make a 20-second tour at 24 fps.” Choose the location, camera path and delivery settings for each production.
+
+The commands below are specific to the Sutro Baths films.
+
 ## Render a frame
 
 Use Python 3.10 or newer and Blender 4.5 LTS. The helper scripts use only Python’s standard library and the Python API bundled with Blender. They default to the CPU. Set `BLENDER` to the Blender executable or pass `--blender PATH` if it is outside your PATH.

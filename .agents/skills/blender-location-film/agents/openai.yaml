@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender Location Film"
+  short_description: "Reconstruct a location and render a cinematic tour"
+  default_prompt: "Use $blender-location-film to reconstruct a location from references and render a verified fly-through."

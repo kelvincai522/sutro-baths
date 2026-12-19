@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender MetaHuman"
+  short_description: "Retarget and review MetaHuman performances in Blender"
+  default_prompt: "Use $blender-metahuman to diagnose my rig and test a retargeted performance in Blender."
